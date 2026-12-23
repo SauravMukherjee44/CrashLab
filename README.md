@@ -16,6 +16,7 @@
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
   <a href="#test-your-own-repository">Test your repo</a> ·
+  <a href="#how-we-use-the-hackathon-sponsors">Sponsor integrations</a> ·
   <a href="#research-and-benchmarks">Benchmarks</a> ·
   <a href="#night-shift-agents">Night Shift</a> ·
   <a href="#troubleshooting">Troubleshooting</a>
@@ -28,6 +29,18 @@ A unit test can pass on both sides of a release while the operation still breaks
 CrashLab helps developers examine these failure paths before production. It reads a pinned GitHub revision, uses Tirion to identify relevant interruption and recovery scenarios, generates executable tests, and runs supported suites in a disposable Docker sandbox. When a test fails, a developer can request a repair, review a before-and-after comparison, and open a draft pull request for a verified change.
 
 Built for the [WeMakeDevs Night Shift hackathon](https://www.wemakedevs.org/hackathons/nightshift) with Tirion by Sonar and Future AGI's Omega.
+
+## How we use the hackathon sponsors
+
+CrashLab connects three sponsor technologies across implementation, autonomous execution and code quality.
+
+| Technology | Sponsor | Role in CrashLab | Where to see it |
+| --- | --- | --- | --- |
+| **[Tirion](https://www.tirioncode.com/)** | Sonar | Coding agent and AI engine. It helped implement CrashLab, analyzes source to generate crash scenarios and tests, proposes targeted repairs, and supplies the Explorer and Auditor's reasoning. | [Test generation](tirion-analysis.mjs), [repair](fix.mjs), [Night Shift](shift.mjs) |
+| **[Omega](https://github.com/future-agi/omega)** | Future AGI | Agent orchestration runtime. It executes the Explorer, worker tools and Auditor graph and exposes checkpoints. CrashLab schedules the rounds, saves the Omega checkpoints and uses them to resume interrupted work. | [Workflow and checkpoints](shift.mjs), [Live Console](http://127.0.0.1:4173/#live) |
+| **[SonarQube Cloud](https://sonarcloud.io/project/overview?id=SauravMukherjee44_CrashLab)** | Sonar | Static analysis and quality gate for CrashLab's GitHub main branch. Its results help reviewers evaluate reliability, security and maintainability before releasing changes. Proposed patches also need the project's normal CI and developer review. | [Public quality dashboard](https://sonarcloud.io/project/overview?id=SauravMukherjee44_CrashLab), live badge at the top of this README |
+
+Tirion generates and proposes code, Omega drives and recovers the autonomous workflow, and SonarQube Cloud provides the code quality review signal. Docker executes generated tests, while SQLite supplies measured recovery evidence. WeMakeDevs organizes the hackathon.
 
 ## Features
 
@@ -197,20 +210,9 @@ These small experiments measure behavior under selected conditions. See the [res
 
 ## How CrashLab works
 
-```mermaid
-flowchart TD
-    A[GitHub pinned revision] --> B[Filtered source and context]
-    B --> C[Tirion generates scenarios and tests]
-    C --> D[Docker sandbox]
-    D --> E{All checks pass?}
-    E -->|Yes| F[Review evidence and export]
-    E -->|Failed assertion| G[Tirion proposes focused patch]
-    G --> H[Fresh sandbox, identical tests]
-    H --> I{All original checks pass?}
-    I -->|Yes| J[Developer reviews draft PR]
-    I -->|No| K[Inspect results or retry]
-    J --> L[GitHub draft PR and project CI]
-```
+<p align="center">
+  <img src="docs/assets/crashlab-architecture.png" alt="CrashLab architecture. A pinned GitHub revision goes to Tirion for test generation, then to Docker for execution. Passing checks can be reviewed and exported. Failed assertions lead to a Tirion patch and a fresh Docker replay of identical tests. A successful replay can be reviewed by the developer before opening a draft pull request. Omega orchestrates a separate checkpointed Night Shift workflow. SonarQube Cloud analyzes the GitHub main branch." width="100%">
+</p>
 
 The local Node server manages GitHub access, snapshots, Tirion calls, runner tickets and PR review. The web UI presents the scenarios, evidence and live event stream. The autonomous Night Shift workflow is a separate CLI that uses Omega's durable checkpoints and deterministic SQLite measurements.
 
