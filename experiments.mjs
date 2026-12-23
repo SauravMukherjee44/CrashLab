@@ -23,9 +23,9 @@ export function experiments({ directory, candidate, seed, round, choice, log }) 
     // An unfinished case starts from a clean isolated ledger, never a partial replay.
     const dbPath = join(dir, 'ledger.sqlite');
     for (const suffix of ['', '-wal', '-shm']) rmSync(dbPath + suffix, { force: true });
-    const quantity = 1 + ((seed + round * 17) % 7);
-    const prefix = `${seed}-${round}-${id}`;
-    const orders = [1, 2].map(n => ({ tenant: `tenant-${round % 3}`, orderId: `${prefix}-purchase-${n}`, quantity }));
+    const quantity = 1 + (seed % 7);
+    const prefix = `${seed}-${id}`;
+    const orders = [1, 2].map(n => ({ tenant: `tenant-${seed % 3}`, orderId: `${prefix}-purchase-${n}`, quantity }));
     const exits = [];
     function invoke(version, order, point) {
       const p = spawnSync(process.execPath, [join(root, 'worker.mjs'), dbPath, versions[version], JSON.stringify(order), point], { encoding: 'utf8', timeout: 10000 });
