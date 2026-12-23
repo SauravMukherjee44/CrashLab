@@ -171,7 +171,7 @@ v2  ACK   tenant-0:20261223-0-purchase-1    +4</pre></div></div>
 <div class="r-steps">
 <div><svg><use href="#branch"/></svg><h3>Choose a revision</h3><p>Pin a GitHub commit. Scan the repository or choose the files you want to test.</p></div>
 <div><svg><use href="#retry"/></svg><h3>Find failure scenarios</h3><p>Tirion traces what could happen if a write stops midway or a dependency times out.</p></div>
-<div><svg><use href="#stack"/></svg><h3>Run in a sandbox</h3><p>Compare expected recovery with actual results. Inspect the failing assertion and its source line.</p></div>
+<div><svg><use href="#stack"/></svg><h3>Run in a sandbox</h3><p>Compare expected recovery with actual results. Let Tirion fix a failure, rerun the same tests and prepare a draft PR.</p></div>
 </div>
 </section>
 <div id="connected" hidden>
@@ -182,6 +182,7 @@ v2  ACK   tenant-0:20261223-0-purchase-1    +4</pre></div></div>
  <button type="button" id="replay-view" aria-pressed="false"><svg><use href="#retry"/></svg>Reservation replay</button>
 </div>
 <section id="analysis" aria-label="Generate repository tests">
+<div id="demo-bar" hidden><span id="demo-status"></span><button class="secondary" id="try-fix">Try repair demo</button></div>
 <div id="analysis-setup" class="box">
   <div class="ai-heading"><div class="ai-icon"><svg><use href="#spark"/></svg></div>
   <div><h2>Generate crash tests</h2>
@@ -219,6 +220,7 @@ v2  ACK   tenant-0:20261223-0-purchase-1    +4</pre></div></div>
    <button class="primary" id="execute"><svg><use href="#retry"/></svg><span id="sand-action">Run in sandbox</span></button></div>
    <details id="output" hidden><summary>Runner output</summary><pre id="sand-log"></pre></details>
   </section>
+  <section class="box" id="repair-panel" aria-label="Repair and retest" aria-live="polite" hidden></section>
   <div id="ai-cards"></div>
   <section class="box code-box" aria-label="Test file">
     <div class="ai-code-bar"><h3><svg><use href="#diff-icon"/></svg><span id="ai-filename"></span></h3>
@@ -275,7 +277,7 @@ v2  ACK   tenant-0:20261223-0-purchase-1    +4</pre></div></div>
 </div>
 </div>
 <div id="repo-status" hidden role="status"></div>
-<div class="r-privacy">GitHub access is read-only. Running a suite sends eligible files to a local Docker container. No dependency installation or host fallback. This tab retains results until disconnect. The server keeps runnable suites for up to 30 minutes. Tirion and its provider may retain model requests.</div>
+<div class="r-privacy">GitHub reads are separate from publishing. Only a confirmed draft PR action writes to GitHub. Running a suite sends eligible files to a local Docker container. No dependency installation or host fallback. This tab retains results until disconnect. The server retains suites and in-memory snapshots for up to 30 minutes. Tirion and its provider may retain model requests.</div>
 </section>
 
 <section id="console" hidden aria-labelledby="console-title">

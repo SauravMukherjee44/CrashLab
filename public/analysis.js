@@ -1,3 +1,4 @@
+import { repairPanel } from './fix.js';
 const el = (name) => document.getElementById(name);
 const storage = 'crashlab:suite';
 function element(tag, text) {
@@ -73,7 +74,7 @@ function coverage(suite) {
       suite.batches +
       ' analysis ' +
       (suite.batches === 1 ? 'batch' : 'batches')
-    : count + ' selected files reviewed';
+    : count + (count === 1 ? ' selected file reviewed' : ' selected files reviewed');
   const body = el('reach-body');
   body.replaceChildren();
   if (whole)
@@ -114,6 +115,7 @@ function sandboxPanel(suite, request) {
     ? 'Generated file used for this sandbox run. Review before adding it to your project.'
     : 'Unexecuted draft. Review the code and imports before running it.';
   el('sand-action').textContent = result ? 'Run again' : 'Run in sandbox';
+  if (suite.fix) action.hidden = true;
   title.closest('.sandbox').dataset.state = result?.status || 'ready';
   title.textContent = suite.runner ? suite.runner + ' · Ready to test' : 'Download for local review';
   hint.textContent = suite.runner
@@ -122,7 +124,13 @@ function sandboxPanel(suite, request) {
   if (result) {
     const state = { passed: 'Passed', failed: 'Assertion failed', incomplete: 'Run incomplete' };
     title.textContent =
-      state[result.status] + ' · ' + result.passed + ' of ' + suite.tests.length + ' passed';
+      (result.status === 'failed' ? 'Baseline · ' : '') +
+      state[result.status] +
+      ' · ' +
+      result.passed +
+      ' of ' +
+      suite.tests.length +
+      ' passed';
     hint.textContent =
       result.runner +
       ' · ' +
@@ -142,6 +150,7 @@ function sandboxPanel(suite, request) {
       'Loading pinned files and starting the isolated runner…',
     );
     if (run) {
+      delete suite.fix;
       suite.execution = run;
       suite.status = run.status;
       storeSuite(suite);
@@ -173,11 +182,15 @@ async function poll(job, repo) {
 }
 
 function render(suite, request) {
+  demoBar(suite.demo);
   coverage(suite);
+  repairPanel(suite, request, storeSuite, download);
   sandboxPanel(suite, request);
+  el('ai-edit').hidden = Boolean(suite.demo);
   el('analysis-setup').hidden = true;
   el('analysis-result').hidden = false;
-  el('ai-meta').textContent = 'Tirion · ' + suite.sha.slice(0, 8) + ' · ' + suite.framework;
+  el('ai-meta').textContent =
+    (suite.demo ? 'Simulated regression · ' : 'Tirion · ') + suite.sha.slice(0, 8) + ' · ' + suite.framework;
   el('ai-title').textContent =
     suite.tests.length === 1 ? '1 generated crash test' : suite.tests.length + ' generated crash tests';
   el('ai-overview').textContent = suite.summary;
@@ -186,7 +199,7 @@ function render(suite, request) {
   el('ai-code').textContent = suite.code;
   el('ai-coverage').textContent =
     suite.files.length +
-    ' files · ' +
+    (suite.files.length === 1 ? ' file · ' : ' files · ') +
     suite.files.reduce((n, f) => n + f.lines, 0) +
     ' lines reviewed · ' +
     new Date(suite.generatedAt).toLocaleString();
@@ -285,9 +298,46 @@ function displayFiles(chosen, list, remove) {
   }
 }
 
+function demoBar(active) {
+  el('try-fix').textContent = active ? 'Exit demo' : 'Try repair demo';
+  el('try-fix').dataset.active = active ? 'yes' : 'no';
+  el('demo-status').textContent = active
+    ? 'Demo · We removed the newline guard in a disposable copy of live.mjs.'
+    : 'Run a known failure in Docker to try the repair flow.';
+}
+
 export function mountAnalysis(project, request, message) {
   const repo = project.repo;
   const saved = loadSaved(repo);
+  el('demo-bar').hidden = repo !== 'SauravMukherjee44/CrashLab';
+  let previous = saved?.demo ? null : saved;
+  el('try-fix').onclick = async () => {
+    if (el('try-fix').dataset.active === 'yes') {
+      demoBar(false);
+      if (previous) {
+        storeSuite(previous);
+        render(previous, request);
+      } else {
+        try {
+          sessionStorage.removeItem(storage);
+        } catch {
+          /* No saved tab. */
+        }
+        setup();
+      }
+      return;
+    }
+    const result = await request(
+      'demo',
+      { repo, execute: true },
+      'Running the interrupted-write demo in an isolated container…',
+    );
+    if (result) {
+      previous = loadSaved(repo);
+      render(result, request);
+      storeSuite(result);
+    }
+  };
   let sha = saved?.sha || project.commits[0].sha;
   let list = project.analysis ?? { selected: [], choices: [] };
   let whole = !saved || saved.scope === 'repository';
@@ -315,6 +365,7 @@ export function mountAnalysis(project, request, message) {
     });
   };
   const setup = () => {
+    demoBar(false);
     el('analysis-setup').hidden = false;
     el('analysis-result').hidden = true;
     el('private-wrap').hidden = !project.private;

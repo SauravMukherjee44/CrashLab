@@ -1,3 +1,6 @@
+import { repairSuite } from './fix.mjs';
+import { publishRepair } from './publish.mjs';
+import demo from './runners/repair-demo.json' with { type: 'json' };
 import { executeSuite, register } from './sandbox.mjs';
 import { generateSuite, sourceIndex, pinnedSha as checkSha } from './discovery.mjs';
 import { Worker } from 'node:worker_threads';
@@ -205,6 +208,14 @@ async function generate(input) {
   }
 }
 
+async function runDemo(input) {
+  if (input.repo !== demo.repo || input.execute !== true)
+    throw new RepoError('Confirm the sandbox exercise.', 403);
+  const suite = register(demo);
+  const execution = await executeSuite({ ...suite, execute: true });
+  return { ...suite, status: execution.status, execution };
+}
+
 async function dispatch(url, input) {
   switch (url) {
     case '/api/repo/inspect':
@@ -217,6 +228,12 @@ async function dispatch(url, input) {
       return generate(input);
     case '/api/repo/progress':
       return { stage: progress.get(input.job) ?? '' };
+    case '/api/repo/demo':
+      return runDemo(input);
+    case '/api/repo/repair':
+      return repairSuite(input);
+    case '/api/repo/publish':
+      return publishRepair(input);
     case '/api/repo/sandbox':
       return executeSuite(input);
     default:

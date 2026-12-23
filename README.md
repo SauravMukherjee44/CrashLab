@@ -16,6 +16,25 @@ CrashLab reads a pinned commit, maps the code with Tirion and generates a focuse
 
 For a concrete example, try CrashLab itself. Its event reader should ignore a partial final log line until the newline arrives and preserve later valid events after a damaged line. Select `live.mjs` and `live.test.mjs` to focus on this behavior.
 
+## Repair a failing assertion
+
+Start with a complete sandbox run that has at least one assertion failure. Choose **Fix & retest** to send Tirion filtered source around the cited failures, a test excerpt, recovery expectations and bounded assertion details. This is a separate model request. Private code requires an extra confirmation. Sensitive data filters are heuristic. Use only repositories whose code and diagnostics you may share.
+
+CrashLab accepts one localized replacement in one implementation file cited by a failed check. The edit must refer to consecutive, visible lines in the supplied context. It cannot directly edit the generated tests, manifests, unrelated paths or runner configuration. Tirion may decline a repair if the expectation looks wrong. A skipped check, missing dependency or incomplete run needs investigation first.
+
+The server reuses the original in-memory snapshot, changes just the proposed file in a copy and runs the same test bytes with the same runner in a fresh container. The report shows per-check outcomes, file diff, both logs and test SHA-256 values. If a check still fails, inspect the trace or retry from the original failure. Passing checks only demonstrate the tested behaviors. Review the change for unintended effects and run normal CI.
+
+To try it, connect `SauravMukherjee44/CrashLab` and click **Try repair demo**. CrashLab removes the newline guard from an isolated copy of the event reader at commit `8d4d36f` and runs a previously generated two-test suite. Click **Fix & retest** to request a live patch. The comparison and draft preview are real. This simulated regression is excluded from publishing.
+
+## Open a draft pull request
+
+A real repair becomes eligible when all original checks pass. **Review GitHub pull request** shows the repository, source and target branches, proposed title, body and verification evidence.
+
+- Without write access, download the unified patch. The review panel shows how to apply it in a clean checkout, inspect the change, push a new branch and open GitHub's comparison page.
+- For in-app publishing, set `CRASHLAB_PR_REPO` to one exact `owner/repo` and provide `CRASHLAB_PR_TOKEN` through the server environment before starting CrashLab. Use a fine-grained token restricted to that repository with Contents and Pull requests read/write access. Keep the optional read-only GitHub credential separate. Neither write credential nor repository tokens are passed to Tirion, Docker or the browser.
+- Analyze the current tip of the default branch. Review the diff and proposed PR text, tick the review box, then click **Create draft PR**. A new branch and PR can trigger repository workflows. Only the tested implementation file is committed. The PR body includes the repair explanation, commit, test outcomes and test hash. Check it for private information before publishing.
+- The server validates the ticket, latest verification, repository scope, tested commit and original GitHub blob. It builds a commit on the tested parent, creates a new branch and requests a [draft PR](https://docs.github.com/en/rest/pulls/pulls#create-a-pull-request). It never pushes to the default branch, merges or force-pushes. If the branch advances, refresh and retest. If GitHub creates the branch but rejects the PR, inspect that branch and any existing PR before retrying.
+
 ## What gets analyzed
 
 - Repository mode downloads a GitHub archive for the selected SHA, reads regular files in memory and skips links, unsupported formats, binary files, common sensitive paths, vendor directories and build artifacts. Recognized formats include JavaScript, TypeScript, Python, Go, Java, Rust, Ruby, PHP, Swift and C#. Each eligible file can be up to 512 KiB. Archive limits are 16 MiB compressed, 64 MiB expanded, 50,000 entries and 8 MiB eligible text.
@@ -25,7 +44,7 @@ For a concrete example, try CrashLab itself. Its event reader should ignore a pa
 
 ## Sandbox and evidence
 
-- The server holds up to eight generated runnable suites for 30 minutes. The execution request must match a server-issued ticket, repository and revision. The client cannot choose a command or supply replacement code. The runner downloads the same revision and sends eligible original files and the generated suite via standard input. In selected mode this still includes eligible files outside the model selection so imports can resolve.
+- The server holds up to eight runnable suites and their in-memory snapshots for up to 30 minutes. The execution request must match a server-issued ticket, repository and revision. The client cannot choose a command or supply replacement code. The runner downloads the same revision and sends eligible original files and the generated suite via standard input. In selected mode this still includes eligible files outside the model selection so imports can resolve.
 - The [Docker runner](https://docs.docker.com/reference/cli/docker/container/run/) uses a pinned local image, non-root user, no network, no host mounts, a read-only root, a 32 MiB temporary workspace, dropped capabilities and no new privileges. It limits execution to 20 seconds, 256 MiB memory, one CPU, 48 processes and 128 KiB per output stream. There is no host execution fallback.
 - Node 24 runs `node:test`. Python 3.13 runs `unittest`. Both use built-in libraries without dependency installation. Missing packages, unsupported build steps, timeouts and skipped checks may leave a run incomplete. Other frameworks are available for download and manual review. Verify the generated assumptions before treating any assertion failure as an application bug.
 - Containers share the engine's kernel. Use a dedicated, patched local engine and review code before executing. Repository code can affect its own output. Treat results as diagnostics. Inspect logs for sensitive values before sharing. Disconnect clears this tab's saved project and report. No new Night Shift is scheduled.

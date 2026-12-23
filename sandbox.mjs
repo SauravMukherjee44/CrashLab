@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomUUID, createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -148,7 +148,10 @@ function parseEvent(line) {
 }
 
 function caseResult(id, events) {
-  const matching = events.filter((event) => event.name.includes(id));
+  const matching = events.filter((event) => {
+    const ids = event.name.match(/CL[0-9]+/g);
+    return ids?.length === 1 && ids[0] === id;
+  });
   if (matching.length !== 1)
     return {
       id,
@@ -169,7 +172,9 @@ export function outcome(tests, result) {
   const failed = cases.filter((c) => c.status === 'failed').length;
   const passed = cases.filter((c) => c.status === 'passed').length;
   const clean = result.exit === 0 && events.length === tests.length && passed === tests.length;
-  const status = clean ? 'passed' : failed ? 'failed' : 'incomplete';
+  const completeFailure =
+    failed > 0 && result.exit === 1 && events.length === tests.length && passed + failed === tests.length;
+  const status = clean ? 'passed' : completeFailure ? 'failed' : 'incomplete';
   const log = [
     result.stop,
     result.stderr,
@@ -184,17 +189,25 @@ export function outcome(tests, result) {
   return { status, cases, passed, failed, log, exit: result.exit ?? null };
 }
 
-let running = false;
-export async function executeSuite(input, load = snapshot, run = runContainer) {
-  if (input.execute !== true) throw new RepoError('Confirm sandbox execution.', 403);
+export async function withSuite(input, operation) {
   const item = pending.get(input.ticket);
   if (!item || item.expires < Date.now() || item.suite.repo !== input.repo || item.suite.sha !== input.sha)
     throw new RepoError('Suite unavailable or expired. Generate tests again for this revision.', 410);
+  if (item.busy) throw new RepoError('This suite is busy. Wait for the current operation.', 409);
+  item.busy = true;
+  try {
+    return await operation(item);
+  } finally {
+    item.busy = false;
+  }
+}
+
+let running = false;
+export async function runVariant(item, files, run = runContainer) {
   if (running) throw new RepoError('Another sandbox is running.', 409);
   running = true;
   try {
     const { suite, runner } = item;
-    const { files } = await load(suite.repo, suite.sha);
     if (files.has(suite.filename) || !suite.tests.every((test) => files.has(test.path)))
       throw new RepoError(
         'A source file is missing or the generated filename is already in use. Regenerate the suite.',
@@ -206,8 +219,10 @@ export async function executeSuite(input, load = snapshot, run = runContainer) {
     });
     const start = performance.now();
     const result = await run(runner, payload);
+    const testHash = createHash('sha256').update(suite.code).digest('hex');
     return {
       ...outcome(suite.tests, result),
+      testHash,
       runner,
       duration: Math.round(performance.now() - start),
       ranAt: new Date().toISOString(),
@@ -215,4 +230,26 @@ export async function executeSuite(input, load = snapshot, run = runContainer) {
   } finally {
     running = false;
   }
+}
+
+export async function executeSuite(input, load = snapshot, run = runContainer) {
+  if (input.execute !== true) throw new RepoError('Confirm sandbox execution.', 403);
+  return withSuite(input, async (item) => {
+    if (!item.files) {
+      const { files } = await load(item.suite.repo, item.suite.sha);
+      if (item.suite.demo) {
+        const source = files.get('live.mjs');
+        if (!source?.includes('lines.pop();')) throw new RepoError('Demo source unavailable.', 422);
+        files.set(
+          'live.mjs',
+          source.replace('lines.pop(); // Wait for a newline before exposing the last record.', ''),
+        );
+      }
+      item.files = files;
+    }
+    const result = await runVariant(item, item.files, run);
+    item.before = result;
+    item.fix = null;
+    return result;
+  });
 }

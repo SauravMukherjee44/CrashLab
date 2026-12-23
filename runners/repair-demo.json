@@ -1,0 +1,40 @@
+{
+  "repo": "SauravMukherjee44/CrashLab",
+  "sha": "8d4d36f157a05e2ec77e7692ca2e85d572e2e0cc",
+  "summary": "CrashLab runs reliability experiments and exposes progress from JSONL logs. Log parsing must preserve completed progress during interrupted appends and recover after an incomplete record is abandoned.",
+  "framework": "node:test",
+  "filename": "generated_crashlab.test.mjs",
+  "tests": [
+    {
+      "id": "CL01",
+      "path": "live.mjs",
+      "line": 57,
+      "evidence": "const lines = text.split('\\n');",
+      "title": "Interrupted append stays hidden until newline arrives",
+      "impact": "The console could show incomplete progress or lose previously completed events.",
+      "fault": "A log append stops midway through a record, then resumes without initially writing its terminating newline.",
+      "expected": "Earlier events remain visible throughout; the resumed record appears exactly once only after its newline arrives."
+    },
+    {
+      "id": "CL02",
+      "path": "live.mjs",
+      "line": 62,
+      "evidence": "entry = JSON.parse(line);",
+      "title": "Abandoned partial record does not hide later progress",
+      "impact": "One damaged log entry could prevent subsequent experiment results from reaching the console.",
+      "fault": "An interrupted JSON record is terminated without repair before a later complete event is appended.",
+      "expected": "Parsing skips the damaged line while preserving valid events before and after it in order, including on repeated reads."
+    }
+  ],
+  "code": "import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { parseEvents } from './live.mjs';\n\ntest('CL01 interrupted append waits for the terminating newline', () => {\n  const started = {\n    timestamp: '2026-12-23T10:00:00.000Z',\n    step: 'round.started',\n    round: 1,\n    seed: 17,\n  };\n  const finished = {\n    timestamp: '2026-12-23T10:00:01.000Z',\n    step: 'round.finished',\n    round: 1,\n    passed: 12,\n    total: 12,\n  };\n  const prefix = JSON.stringify(started) + '\\n';\n  const record = JSON.stringify(finished);\n  const split = Math.floor(record.length / 2);\n  const interrupted = prefix + record.slice(0, split);\n\n  assert.deepEqual(parseEvents(interrupted), [started]);\n  assert.deepEqual(parseEvents(interrupted + record.slice(split)), [started]);\n\n  const completed = interrupted + record.slice(split) + '\\n';\n  assert.deepEqual(parseEvents(completed), [started, finished]);\n  assert.deepEqual(parseEvents(completed), [started, finished]);\n});\n\ntest('CL02 abandoned partial record allows later completed progress', () => {\n  const started = {\n    timestamp: '2026-12-23T11:00:00.000Z',\n    step: 'round.started',\n    round: 2,\n  };\n  const finished = {\n    timestamp: '2026-12-23T11:00:02.000Z',\n    step: 'experiment.finished',\n    caseId: 'afterCommit-baseline-candidate',\n    pass: true,\n  };\n  const abandoned = '{\"timestamp\":\"2026-12-23T11:00:01.000Z\",\"step\":';\n  const interrupted = JSON.stringify(started) + '\\n' + abandoned;\n  assert.deepEqual(parseEvents(interrupted), [started]);\n\n  const recovered = interrupted + '\\n' + JSON.stringify(finished) + '\\n';\n  assert.deepEqual(parseEvents(recovered), [started, finished]);\n  assert.deepEqual(parseEvents(recovered), [started, finished]);\n});",
+  "generatedAt": "2026-12-23T13:18:12.839Z",
+  "demo": true,
+  "scope": "selected",
+  "files": [
+    {
+      "path": "live.mjs",
+      "lines": 230
+    }
+  ],
+  "status": "unexecuted"
+}

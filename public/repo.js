@@ -50,7 +50,7 @@ async function request(action, input, progress) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-CrashLab': 'repository' },
       body: JSON.stringify(input),
-      signal: AbortSignal.timeout(action === 'generate' ? 1050000 : 75000),
+      signal: AbortSignal.timeout(action === 'generate' ? 1050000 : 165000),
     });
     const result = await response.json();
     if (!response.ok) {

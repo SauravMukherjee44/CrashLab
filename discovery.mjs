@@ -92,7 +92,13 @@ export async function generateSuite(input, read = github, ask = askTirion, load 
     const meta = await read(repo, '');
     if (meta.private !== false && input.privateConsent !== true)
       throw new RepoError('Confirm private source sharing before generating.', 403);
-    const base = { repo, sha, status: 'unexecuted' };
+    const base = {
+      repo,
+      sha,
+      branch: meta.default_branch,
+      private: meta.private !== false,
+      status: 'unexecuted',
+    };
     if (whole) {
       const result = await analyzeRevision(await load(repo, sha), ask, update);
       return { ...base, ...result, generatedAt: new Date().toISOString() };
