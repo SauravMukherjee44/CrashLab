@@ -8,6 +8,39 @@ Can we deploy or roll back while a job is in flight? CrashLab checks a business 
 
 This local sample uses globally unique order IDs and synthetic inventory. A candidate refactor changes the reservation key from the order ID to a tenant-prefixed ID. Each version recognizes its own retries. When the worker changes between deliveries, the keys disagree. The experiment runs in separate Node processes with real SIGKILL failures. It never calls a commerce API.
 
+## Connect your GitHub repository
+
+Start the local server with `npm ci` and `npm start`. Open [Connect repo](http://127.0.0.1:4173/#repo), paste a public GitHub URL or `owner/repo`, and select **Connect**. No account or model is required for a public repository.
+
+1. Pick the old and new commits. Branches are pinned at connection time. You can choose a recent commit, paste a full SHA, or refresh the branch list.
+2. Select **Read files** and enter a repository-relative key file for each side. Compare one file at two commits, or point to separate implementations in the same commit.
+3. Select **Run 12 tests**. Choose any result to see the SQLite rows for both synthetic orders. **Change versions** starts another comparison. **Run again** uses the same pinned revisions. **Export JSON** saves the report, including the selected SHA values, key formats and measured cases.
+
+To try a live GitHub read, use **Try with SauravMukherjee44/CrashLab**. Compare `baseline.mjs` and `candidate.mjs` to see four failures. Compare `baseline.mjs` with itself for a passing control. The sample report is a separate recorded view.
+
+### How to describe your keys
+
+CrashLab checks reservation keys for duplicate and missing inventory reservations. GitHub files are treated as data. CrashLab never checks out the repo, runs install scripts, imports remote code or sends it to a model. The test worker simulates the selected key formats in fresh local SQLite databases. Application behavior outside this contract needs separate testing.
+
+For any language, commit a `crashlab.json` representing the key formats in your actual implementation. For example, to test an order ID against a tenant-prefixed key, use this file at the same commit on both sides.
+
+```json
+{
+  "baseline": "{orderId}",
+  "candidate": "{tenant}:{orderId}"
+}
+```
+
+Alternatively, keep `{"reservationKey":"{orderId}"}` in one file and change it with each revision. Pick each SHA explicitly. Rules support `{tenant}`, `{orderId}`, `{quantity}`, letters, digits, and `_ : / . -` without spaces. Limit the format to 120 characters. Use synthetic identifiers and no secrets.
+
+The reader also recognizes a standalone named export in a JS, MJS or TS file. It accepts a destructured arrow function returning one string field or a simple template literal, as in [baseline.mjs](./baseline.mjs) and [candidate.mjs](./candidate.mjs). No imports, helper calls or extra statements. Files are limited to 16 KB. For unsupported code, **Enter keys** models formats you supply. The report labels this as manual input. Only the commit identities are checked against GitHub in that mode.
+
+### Private access and storage
+
+The local server supports one optional private repository. Set `CRASHLAB_GITHUB_REPO` to the exact `owner/repo` and supply `CRASHLAB_GITHUB_TOKEN` through the server environment before starting it. Use a fine-grained token restricted to that repository with [read-only Contents permission](https://docs.github.com/en/rest/repos/contents#get-repository-content). Keep the token out of browser inputs, shell history and committed files. The server makes GET requests to api.github.com and only sends credentials for the configured name. Keep this loopback service on a trusted single-user machine. Other local processes can make requests to a loopback service.
+
+The browser keeps repository metadata and the latest check in session storage for this tab. **Disconnect** clears them. It does not revoke any server credential. Unset the variables and restart the web server to remove private access. Temporary databases are removed after each check. No GitHub writes, webhooks, background runs or pull request comments are created.
+
 ## Read the release report
 
 Run `npm ci` and `npm start` with Node.js 22.18+ and open http://127.0.0.1:4173. The **Release report** opens with an order that reserved twice as much stock as requested. Select **Original code** or **Tirion’s proposed fix**, then pick a result in the grid. Each row changes when the order is interrupted and each column changes which version retries it. **How it works** explains the experiment.

@@ -1,8 +1,11 @@
 import { DatabaseSync } from 'node:sqlite';
 import { pathToFileURL } from 'node:url';
-const [dbPath, versionPath, encoded, boundary] = process.argv.slice(2);
+const [dbPath, versionPath, encoded, boundary, mode] = process.argv.slice(2);
 const order = JSON.parse(encoded);
-const { reservationKey } = await import(pathToFileURL(versionPath));
+// GitHub checks pass a validated template. Only trusted CLI runs import modules.
+const reservationKey = mode === 'template'
+  ? input => versionPath.replaceAll('{orderId}', input.orderId).replaceAll('{tenant}', input.tenant).replaceAll('{quantity}', String(input.quantity))
+  : (await import(pathToFileURL(versionPath))).reservationKey;
 const db = new DatabaseSync(dbPath);
 db.exec('PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS reservations (reservation_key TEXT PRIMARY KEY, tenant TEXT NOT NULL, order_id TEXT NOT NULL, quantity INTEGER NOT NULL)');
 if (boundary === 'beforeWrite') process.kill(process.pid, 'SIGKILL');
