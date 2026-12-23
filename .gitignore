@@ -1,0 +1,13 @@
+node_modules/
+.DS_Store
+*.db*
+*.sqlite*
+.env*
+!.env.example
+.tirion/
+.omega/
+.crashlab/
+coverage/
+.scannerwork/
+*.pem
+*.key
