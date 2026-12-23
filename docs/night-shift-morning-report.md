@@ -1,21 +1,21 @@
 # CrashLab · Night Shift morning report
 
-**Interim handover — run in progress**
+**Final handover**
 
-The Night Shift has completed **69 of 73 rounds**. The baseline exposed 276 failed recovery checks across 828 measured experiments. The proposed stable reservation key fully verified in 68 of 69 completed repair rechecks.
+The Night Shift has completed **73 of 73 rounds**. The baseline exposed 292 failed recovery checks across 876 measured experiments. The proposed stable reservation key fully verified in 72 of 73 completed repair rechecks.
 
 ## Overnight activity
 
 | Measurement | Observed result |
 | --- | --- |
 | First recorded event | 23 Dec 2026, 05:56:23 PM IST |
-| Last completed round | 23 Dec 2026, 11:36:41 PM IST |
-| First-to-last completed event span | 5h 40m 18s |
-| Rounds completed | **69/73** |
-| Baseline experiments | 828 total · 552 passed · 276 failed |
-| Tirion responses / fallbacks | 131 / 7 |
-| Omega workflow checkpoints | 414 |
-| Repair verification | 68/69 fully passing rechecks · 275 failed checks corrected · 0 regressions |
+| Last completed round | 23 Dec 2026, 11:56:54 PM IST |
+| First-to-last completed event span | 6h 00m 30s |
+| Rounds completed | **73/73** |
+| Baseline experiments | 876 total · 584 passed · 292 failed |
+| Tirion responses / fallbacks | 139 / 7 |
+| Omega workflow checkpoints | 438 |
+| Repair verification | 72/73 fully passing rechecks · 291 failed checks corrected · 0 regressions |
 
 These are repeated synthetic order-reservation experiments with different seeds. Counts describe executions of the same recovery matrix. The ledger checks each order’s measured rows and quantity.
 
@@ -25,10 +25,10 @@ A worker can commit a reservation before acknowledging a message. When a differe
 
 | Case | Failed checks |
 | --- | --- |
-| `afterCommit-baseline-candidate` | 69 |
-| `afterCommit-candidate-baseline` | 69 |
-| `none-baseline-candidate` | 69 |
-| `none-candidate-baseline` | 69 |
+| `afterCommit-baseline-candidate` | 73 |
+| `afterCommit-candidate-baseline` | 73 |
+| `none-baseline-candidate` | 73 |
+| `none-candidate-baseline` | 73 |
 
 ## What Tirion proposed
 
@@ -55,6 +55,6 @@ In a separately recorded demonstration, a newly created coordinator was terminat
 - [Omega](https://github.com/future-agi/omega) orchestrated the workflow and checkpointed its progress.
 - [SonarQube Cloud project](https://sonarcloud.io/project/overview?id=SauravMukherjee44_CrashLab) provides the main-branch quality gate for review.
 - [Demo video](https://youtu.be/j5FA3lvPPe8) shows the product, live agent console and recovery proof.
-- [Filtered run log](../runs/2026-12-23T12-26-23-670Z.jsonl) currently contains the verified interim snapshot. The same URL will be updated after the complete six-hour run is independently verified.
+- [Verified filtered run log](../runs/2026-12-23T12-26-23-670Z.jsonl) contains the timestamped evidence.
 
-Log snapshot SHA-256 — `8392ac96d99a584a1618dc74515a6512951fe325b10b416f66879aca54a6db59`
+Log snapshot SHA-256 — `3373d5a65a3bf7d8817a814b94ad57d46a7efc9bcd8a506d77a8ed8d54529f25`
