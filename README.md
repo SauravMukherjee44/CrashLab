@@ -1,5 +1,7 @@
 # CrashLab
 
+[![Quality gate](https://sonarcloud.io/api/project_badges/measure?project=SauravMukherjee44_CrashLab&metric=alert_status)](https://sonarcloud.io/project/overview?id=SauravMukherjee44_CrashLab)
+
 **Both versions pass. The handoff fails.**
 
 Can we deploy or roll back while a job is in flight? CrashLab checks a business rule across a worker upgrade. Every order must reserve its requested quantity once, and a second valid purchase must still succeed. It measures actual SQLite rows after each experiment.
@@ -14,7 +16,7 @@ The included snapshot records a sample run. The original passed 8 of 12 cases. T
 
 ## Try it locally
 
-Use macOS or Linux with Node.js 22.18+ and npm. Run from the repository root. Install [Tirion](https://www.tirioncode.com/reference/getting-started/install/) and configure a model for live runs. The CLI must work noninteractively on your PATH. This can consume provider quota. Only use trusted local candidate modules. They execute as your user. Live diagnosis sends bounded sample module text and synthetic audit data to your configured model.
+Use macOS or Linux with Node.js 22.18+ and npm. Run from the repository root. Install [Tirion](https://www.tirioncode.com/reference/getting-started/install/) and configure a model for live runs. Set `CRASHLAB_TIRION` to the absolute path of the trusted Tirion executable if it is outside the supported installation directories. The CLI must work noninteractively. This can consume provider quota. Only use trusted local candidate modules. They execute as your user. Live diagnosis sends bounded sample module text and synthetic audit data to your configured model.
 
 ```sh
 npm ci
@@ -58,7 +60,7 @@ Each run stores evidence under `<dir>/runs/<run-id>/round-001/`. Inspect `eviden
 To isolate the smallest reproducer for a specific order, replace ROUND below with that round directory. The reducer removes individual deliveries and checks whether the error survives removing the crash.
 
 ```sh
-node reduce.mjs ROUND/afterCommit-baseline-candidate/result.json
+node reduce.mjs < ROUND/afterCommit-baseline-candidate/result.json
 ```
 
 ## Build and review

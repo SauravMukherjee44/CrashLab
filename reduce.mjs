@@ -2,11 +2,11 @@ import { spawnSync } from 'node:child_process';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
-const versions = { baseline: join(root, 'baseline.mjs'), candidate: resolve(process.argv[3] || './candidate.mjs') };
+const versions = { baseline: join(root, 'baseline.mjs'), candidate: join(root, 'candidate.mjs') };
 const validVersion = v => v === 'baseline' || v === 'candidate';
 const validBoundary = b => ['beforeWrite', 'afterCommit', 'none'].includes(b);
 const integer = n => Number.isSafeInteger(n) && n >= 0;
@@ -14,9 +14,9 @@ const id = s => typeof s === 'string' && s.length > 0 && s.length <= 4096 && !/[
 function requireValue(ok) { if (!ok) throw new Error('Invalid evidence'); }
 let replayCount = 0;
 
-function parseEvidence(path) {
-  const e = JSON.parse(readFileSync(path, 'utf8'));
-  requireValue(e && Array.isArray(e.audit) && e.audit.length > 0 && Array.isArray(e.exits) && e.exits.length > 0);
+function parseEvidence() {
+  const e = JSON.parse(readFileSync(0, 'utf8'));
+  requireValue(e && Array.isArray(e.audit) && e.audit.length > 0 && Array.isArray(e.exits) && e.exits.length > 0 && e.exits.length <= 32);
   requireValue(validVersion(e.first) && validVersion(e.retry) && e.first !== e.retry && e.boundary === 'afterCommit');
   const orders = new Map();
   for (const a of e.audit) {
@@ -68,8 +68,8 @@ function replay(events, orders, target) {
 }
 
 function main() {
-  if (process.argv.length < 3 || process.argv.length > 4) return { error: 'Usage: node reduce.mjs <result.json> [candidate.mjs]' };
-  const { events: original, orders, target } = parseEvidence(process.argv[2]);
+  if (process.argv.length !== 2) return { error: 'Usage: node reduce.mjs < ROUND/afterCommit-baseline-candidate/result.json' };
+  const { events: original, orders, target } = parseEvidence();
   const run = events => replay(events, orders, target);
   const initial = run(original);
   if (!initial.defect) return { reproduced: false, originalEventCount: original.length, observed: initial, reductionReplayCount: replayCount };

@@ -30,7 +30,7 @@ function compact(source) {
   if (source.total !== results.length || source.passed !== results.filter(r => r.pass).length) fail();
   return results;
 }
-const timestamp = typeof done.completed === 'string' || typeof done.completed === 'number' ? new Date(done.completed) : new Date(NaN);
+const timestamp = typeof done.completed === 'string' || typeof done.completed === 'number' ? new Date(done.completed) : new Date(Number.NaN);
 if (!Number.isFinite(timestamp.getTime())) throw new Error('done.completed must contain a valid completion time');
 const data = { completed: timestamp.toISOString(), original: compact(original), proposal: compact(proposal) };
 const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

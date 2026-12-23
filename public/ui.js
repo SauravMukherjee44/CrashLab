@@ -215,5 +215,4 @@ $('#run')?.addEventListener('click', async () => {
     $('#run').disabled = false;
   }
 });
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initialize, { once: true });
-else initialize();
+await initialize();

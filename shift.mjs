@@ -6,6 +6,7 @@ import { resolve, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { atomic, experiments } from './experiments.mjs';
 import { repair } from './repair.mjs';
+import { tirionCLI } from './tirion-cli.mjs';
 const args = process.argv.slice(2);
 const options = { dir: '', rounds: '1', interval: '0', seed: '20261223', candidate: './candidate.mjs' };
 for (let i = 0; i < args.length; i += 2) {
@@ -80,7 +81,7 @@ try {
       }
       const scratch = modelScratch = mkdtempSync(join(tmpdir(), 'crashlab-model-'));
       try {
-        const content = execFileSync('tirion', ['--in-process', '--mode', 'ask', '--no-subagents', '--prompt', prompt], { cwd: scratch, timeout: 65000, stdio: ['ignore', 'pipe', 'ignore'], encoding: 'utf8', maxBuffer: 1024 * 1024 }).trim().slice(0, 600);
+        const content = execFileSync(tirionCLI(), ['--in-process', '--mode', 'ask', '--no-subagents', '--prompt', prompt], { cwd: scratch, timeout: 65000, stdio: ['ignore', 'pipe', 'ignore'], encoding: 'utf8', maxBuffer: 1024 * 1024 }).trim().slice(0, 600);
         if (!content) throw Error('Empty model response');
         roundLog('model.response', { role: modelRole, content, authoritative: false });
         return { content };
