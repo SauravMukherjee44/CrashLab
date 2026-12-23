@@ -10,11 +10,17 @@ CrashLab reads a pinned commit, maps the code with Tirion and generates a focuse
 
 1. Use Node.js 22.18+ and npm on macOS or Linux. Install [Tirion](https://www.tirioncode.com/reference/getting-started/install/) with a model configured for headless ask mode. Set `CRASHLAB_TIRION` to the absolute executable path if needed.
 2. Run `npm ci`. For test execution, start a local Docker engine with a Unix socket and run `npm run sandbox:setup` once to pull the pinned Node and Python images. Analysis and export work without Docker.
-3. Run `npm start`. Open [Connect repo](http://127.0.0.1:4173/#repo), enter a GitHub URL or `owner/repo`, then pick a revision. Public repositories need no GitHub login.
+3. Run `npm start`. Open [CrashLab](http://127.0.0.1:4173/), paste a GitHub URL or `owner/repo` into the home page and click **Connect**. Choose a revision in the workspace. Public repositories need no GitHub login.
 4. Choose **Whole repository** for a broad review or **Selected files** to focus on one workflow. **Generate crash tests** sends filtered code to your configured model. Inspect the file counts, batch summaries, scenarios, imports and assertions.
 5. Choose **Run in sandbox** to execute a supported suite. Open **Runner output** for diagnostics. Download the test file or export the report JSON. Reruns create a fresh container each time. If a session expires or the server restarts, generate a new suite.
 
 For a concrete example, try CrashLab itself. Its event reader should ignore a partial final log line until the newline arrives and preserve later valid events after a damaged line. Select `live.mjs` and `live.test.mjs` to focus on this behavior.
+
+## Explore before connecting
+
+Home automatically cycles through duplicate delivery, API timeout, worker crash and interrupted log write simulations. Each highlights the affected service and compares the original behavior with a modeled recovery. Select any scenario, step through with the arrows or pause playback. Reduced-motion preferences start the simulation paused. These examples run in the browser using sample data without GitHub, model or Docker requests.
+
+The [sample report](http://127.0.0.1:4173/#inspector) shows recorded inventory experiments. **Play all 12** walks the selected version through every timing and version pair. **Run 12 tests** runs the original worker again on the local server. The [Live Console](http://127.0.0.1:4173/#live) follows a separate Night Shift run.
 
 ## Repair a failing assertion
 
@@ -92,7 +98,7 @@ The browser keeps repository metadata and the latest check in session storage fo
 
 Run `npm ci` and `npm start` with Node.js 22.18+ and open the [sample report](http://127.0.0.1:4173/#inspector). The **Release report** opens with an order that reserved twice as much stock as requested. Select **Original code** or **Tirion’s proposed fix**, then pick a result in the grid. Each row changes when the order is interrupted and each column changes which version retries it. **How it works** explains the experiment.
 
-Open **Developer evidence** for the order ledger, minimal reproduction, patch diff and raw JSON. **Replay 12 tests** reruns the original code with fresh SQLite databases. The recorded report stays separate from the [Live Console](http://127.0.0.1:4173/#live). No model or account is needed for the browser demo.
+Open **Developer evidence** for the order ledger, minimal reproduction, patch diff and raw JSON. **Run 12 tests** reruns the original code with fresh SQLite databases. The recorded report stays separate from the [Live Console](http://127.0.0.1:4173/#live). No model or account is needed for the browser demo.
 
 The included snapshot records a sample run. The original passed 8 of 12 cases. The proposed change passed all 12. A reducer shortened a ten-delivery trace to two deliveries. Each version kept one reservation when paired with itself. With the release changed, the same order reserved eight units instead of four even without a crash.
 

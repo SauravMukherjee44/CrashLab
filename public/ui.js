@@ -55,6 +55,46 @@ const timings = [
   ['afterCommit', 'After save'],
   ['none', 'After confirmation'],
 ];
+let tourTimer;
+let tourIndex = -1;
+function stopTour(reset = false) {
+  clearInterval(tourTimer);
+  tourTimer = undefined;
+  if (reset) tourIndex = -1;
+  $('#tour use').setAttribute('href', '#play');
+  text('#tour-label', tourIndex === -1 ? 'Play all 12' : 'Resume · ' + (tourIndex + 1) + '/12');
+}
+function nextRecorded() {
+  tourIndex++;
+  if (tourIndex >= timings.length * pairs.length) {
+    stopTour(true);
+    return;
+  }
+  const [boundary] = timings[Math.floor(tourIndex / pairs.length)];
+  const [first, retry] = pairs[tourIndex % pairs.length];
+  Object.assign(state, { boundary, first, retry });
+  render();
+  text('#tour-label', 'Pause · ' + (tourIndex + 1) + '/12');
+}
+$('#tour').onclick = () => {
+  if (tourTimer) return stopTour();
+  if (tourIndex < 0) nextRecorded();
+  $('#tour use').setAttribute('href', '#pause');
+  text('#tour-label', 'Pause · ' + (tourIndex + 1) + '/12');
+  $('.explore').scrollIntoView({ block: 'nearest' });
+  tourTimer = setInterval(nextRecorded, 2700);
+};
+$('#inspector').addEventListener(
+  'click',
+  (event) => {
+    if (!event.target.closest('#tour')) stopTour(true);
+  },
+  true,
+);
+globalThis.addEventListener('hashchange', () => stopTour(true));
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopTour();
+});
 function findCase(mode, boundary, first, retry) {
   return data[mode].find(
     (item) => item.boundary === boundary && item.first === first && item.retry === retry,
@@ -258,7 +298,7 @@ async function initialize() {
   run.disabled = true;
   $('#review').disabled = true;
   $('#notice').hidden = true;
-  text('#run-label', localReplay ? 'Replay 12 tests' : 'Export JSON');
+  text('#run-label', localReplay ? 'Run 12 tests' : 'Export JSON');
   selectTab(state.tab);
   try {
     if (globalThis.CRASHLAB_DATA !== undefined) data = globalThis.CRASHLAB_DATA;
@@ -299,6 +339,7 @@ async function initialize() {
         }),
       );
     }
+    $('#tour').disabled = false;
     run.disabled = false;
     $('#review').disabled = false;
   } catch (error) {
@@ -346,6 +387,7 @@ $('#run')?.addEventListener('click', async () => {
     return;
   }
   pending = true;
+  $('#tour').disabled = true;
   state.mode = 'original';
   render();
   text('#run-label', 'Replaying…');
@@ -368,13 +410,14 @@ $('#run')?.addEventListener('click', async () => {
       result.failed.length === expectedFailures.length &&
       expectedFailures.every((id) => result.failed.includes(id));
     notice(
-      `Original worker · ${result.passed}/${result.total} passed in ${(result.durationMs / 1000).toFixed(2)}s · ${same ? 'Reproduced all four recorded failures.' : 'Results differ from the recorded sample. Open the CLI for full evidence.'}`,
+      `Original worker · ${result.passed}/${result.total} passed in ${(result.durationMs / 1000).toFixed(2)}s · ${same ? 'Reproduced all four recorded failures.' : 'Results differ from the recorded sample. Review the recorded ledger below.'}`,
     );
   } catch (error) {
     notice(`Replay failed: ${error.message} Recorded snapshot unchanged.`);
   } finally {
     pending = false;
-    text('#run-label', 'Replay 12 tests');
+    $('#tour').disabled = false;
+    text('#run-label', 'Run 12 tests');
     $('#run').disabled = false;
   }
 });

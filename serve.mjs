@@ -10,6 +10,9 @@ import { serveLive } from './live.mjs';
 const hosts = new Set(['localhost:4173', '127.0.0.1:4173']);
 const files = new Map([
   ['/fix.js', ['fix.js', 'text/javascript; charset=utf-8']],
+  ['/home.js', ['home.js', 'text/javascript; charset=utf-8']],
+  ['/simulations.js', ['simulations.js', 'text/javascript; charset=utf-8']],
+  ['/home.css', ['home.css', 'text/css; charset=utf-8']],
   ['/analysis.js', ['analysis.js', 'text/javascript; charset=utf-8']],
   ['/analysis.css', ['analysis.css', 'text/css; charset=utf-8']],
   ['/repo.css', ['repo.css', 'text/css; charset=utf-8']],

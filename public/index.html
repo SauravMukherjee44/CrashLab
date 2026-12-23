@@ -2,9 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark"><title>CrashLab • Release report</title>
+<meta name="color-scheme" content="dark"><title>CrashLab • Crash testing for GitHub</title>
+<meta name="description" content="Generate crash tests for your GitHub repository, run them in Docker and verify a Tirion repair before opening a draft pull request.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2036%2032%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cpath%20fill%3D%22%23ff793e%22%20stroke%3D%22none%22%20d%3D%22M4%200h4v4H4zm24%200h4v4h-4zM8%204h4v4h12V4h4v4h4v4h4v12h-4v4h-5v4h-5v-4h-8v4H9v-4H4v-4H0V12h4V8h4Z%22/%3E%3Cpath%20fill%3D%22%23100e0e%22%20stroke%3D%22none%22%20d%3D%22M6%2013h3v3h3v-3h3v3h-3v3h3v3h-3v-3H9v3H6v-3h3v-3H6zm16%200h6v9h-6z%22/%3E%3C/svg%3E">
-<link rel="stylesheet" href="./console.css"><link rel="stylesheet" href="./ui.css"><link rel="stylesheet" href="./repo.css"><link rel="stylesheet" href="./analysis.css"></head>
+<link rel="stylesheet" href="./console.css"><link rel="stylesheet" href="./ui.css"><link rel="stylesheet" href="./repo.css"><link rel="stylesheet" href="./analysis.css"><link rel="stylesheet" href="./home.css"></head>
 <body>
 <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
 <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 22V12M7.5 4.5l9 5"/></symbol>
@@ -22,21 +23,128 @@
 <symbol id="ok" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
 <symbol id="retry" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></symbol>
 <symbol id="spark" viewBox="0 0 24 24"><path d="m10 4 2.5 7L19 13l-6.5 2L10 22l-2.5-7L1 13l6.5-2ZM19 1v6m-3-3h6"/></symbol>
+<symbol id="gh-mark" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 1a11.2 11.2 0 0 0-3.54 21.83c.56.1.76-.24.76-.54v-2.15c-3.1.67-3.76-1.31-3.76-1.31-.51-1.3-1.24-1.64-1.24-1.64-1.01-.7.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15.99 1.71 2.61 1.22 3.25.93.1-.72.39-1.22.7-1.5-2.48-.28-5.09-1.24-5.09-5.53 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.14a10.74 10.74 0 0 1 5.6 0c2.14-1.44 3.07-1.14 3.07-1.14.62 1.54.23 2.68.12 2.96.71.78 1.15 1.78 1.15 3 0 4.3-2.62 5.24-5.11 5.52.4.35.76 1.03.76 2.08v3.13c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 1Z"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+<symbol id="forward" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+<symbol id="terminal" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m8 0h8"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="house" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H3ZM9 20v-7h6v7"/></symbol>
 </svg>
 <header><div class="container nav">
-<a class="brand" href="#repo" aria-label="CrashLab home"><svg viewBox="0 0 36 32" aria-hidden="true"><path fill="currentColor" stroke="none" d="M4 0h4v4H4zm24 0h4v4h-4zM8 4h4v4h12V4h4v4h4v4h4v12h-4v4h-5v4h-5v-4h-8v4H9v-4H4v-4H0V12h4V8h4Z"/><path fill="#100e0e" stroke="none" d="M6 13h3v3h3v-3h3v3h-3v3h3v3h-3v-3H9v3H6v-3h3v-3H6zm16 0h6v9h-6z"/></svg>CrashLab</a>
-<nav class="views" aria-label="CrashLab views"><a href="#inspector" id="inspect-link" aria-current="page"><svg><use href="#report"/></svg>Sample report</a><a href="#live" id="live-link"><svg viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m8 0h8"/></svg>Live Console<i></i></a></nav>
+<a class="brand" href="#home" aria-label="CrashLab home"><svg viewBox="0 0 36 32" aria-hidden="true"><path fill="currentColor" stroke="none" d="M4 0h4v4H4zm24 0h4v4h-4zM8 4h4v4h12V4h4v4h4v4h4v12h-4v4h-5v4h-5v-4h-8v4H9v-4H4v-4H0V12h4V8h4Z"/><path fill="#100e0e" stroke="none" d="M6 13h3v3h3v-3h3v3h-3v3h3v3h-3v-3H9v3H6v-3h3v-3H6zm16 0h6v9h-6z"/></svg>CrashLab</a>
+<nav class="views" aria-label="CrashLab views"><a href="#home" id="home-link" aria-current="page"><svg><use href="#house"/></svg>Home</a><a href="#inspector" id="inspect-link"><svg><use href="#report"/></svg>Sample report</a><a href="#live" id="live-link"><svg viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m8 0h8"/></svg>Live Console<i></i></a></nav>
 <a class="gh connect" href="#repo" id="repo-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 1a11.2 11.2 0 0 0-3.54 21.83c.56.1.76-.24.76-.54v-2.15c-3.1.67-3.76-1.31-3.76-1.31-.51-1.3-1.24-1.64-1.24-1.64-1.01-.7.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15.99 1.71 2.61 1.22 3.25.93.1-.72.39-1.22.7-1.5-2.48-.28-5.09-1.24-5.09-5.53 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.14a10.74 10.74 0 0 1 5.6 0c2.14-1.44 3.07-1.14 3.07-1.14.62 1.54.23 2.68.12 2.96.71.78 1.15 1.78 1.15 3 0 4.3-2.62 5.24-5.11 5.52.4.35.76 1.03.76 2.08v3.13c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 1Z"/></svg><span id="repo-label">Connect repo</span></a>
 </div></header>
 <main class="container">
-<section id="inspector" aria-labelledby="report-title">
+<section id="home" aria-labelledby="home-title">
+  <div class="lab-hero">
+    <div class="lab-intro">
+      <div class="lab-label"><svg aria-hidden="true"><use href="#spark"/></svg> Powered by Tirion</div>
+      <h1 id="home-title">Crash-test your code.<br><em>Verify the fix.</em></h1>
+      <p>CrashLab finds failure scenarios in your GitHub repo, writes tests and runs them in Docker. Let Tirion patch a failure and rerun the same tests before you open a pull request.</p>
+      <form id="home-connect" aria-label="Connect a GitHub repository">
+        <label for="home-url">GitHub repository</label>
+        <div class="lab-field"><svg aria-hidden="true"><use href="#gh-mark"/></svg>
+          <input id="home-url" placeholder="github.com/owner/repo" maxlength="180" required autocomplete="off" spellcheck="false" autocapitalize="none">
+          <button type="submit">Connect <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        </div>
+      </form>
+      <div class="lab-hint"><button id="home-example">Try with CrashLab <svg aria-hidden="true"><use href="#arrow"/></svg></button><span>Read-only connection</span></div>
+    </div>
+    <div class="lab-illustration" aria-hidden="true">
+      <svg id="board" class="shipment" viewBox="0 0 620 440" xmlns="http://www.w3.org/2000/svg" fill="none">
+        <defs>
+          <pattern id="lattice" width="64" height="36" patternUnits="userSpaceOnUse"><path d="M0 0 64 36 M64 0 0 36" stroke="#57535b" stroke-width=".65" opacity=".55"/></pattern>
+          <radialGradient id="mist"><stop offset=".3" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+          <mask id="lab-mask"><ellipse cx="310" cy="218" rx="330" ry="228" fill="url(#mist)"/></mask>
+          <radialGradient id="heat"><stop stop-color="#ff641e" stop-opacity=".45"/><stop offset=".65" stop-color="#f35813" stop-opacity=".09"/><stop offset="1" stop-color="#ff4900" stop-opacity="0"/></radialGradient>
+          <linearGradient id="deck" x2="1" y2="1"><stop stop-color="#39393e"/><stop offset=".5" stop-color="#232328"/><stop offset="1" stop-color="#121216"/></linearGradient>
+          <linearGradient id="copper" x2="1" y2="1"><stop stop-color="#ffe1ae"/><stop offset=".23" stop-color="#ffa453"/><stop offset=".65" stop-color="#ff702d"/><stop offset="1" stop-color="#db4308"/></linearGradient>
+          <linearGradient id="depth" x2="0" y2="1"><stop stop-color="#ff8a38"/><stop offset="1" stop-color="#a62804"/></linearGradient>
+          <g id="lab-tile" stroke-linejoin="round">
+            <path d="M-55 0V14L0 45 55 14V0" fill="#131316" stroke="#626167"/>
+            <path d="M0 31V45L55 14V0" fill="#0e0e12" stroke="#424247"/>
+            <path d="M-55 0 0-31 55 0 0 31Z" fill="url(#deck)" stroke="#79797f"/>
+            <path d="M-49 0 0-27 49 0 0 27Z" stroke="#73737a" stroke-opacity=".4"/>
+            <path d="M-45 11-42 13m3 2 3 2m3 2 3 2" stroke="currentColor" stroke-width="2"/>
+          </g>
+          <g id="core" stroke-linejoin="round">
+            <path d="M-127 0V17L0 88 127 17V0Z" fill="#191618" stroke="#714130"/>
+            <path d="M0 71V88L127 17V0" fill="#0b0b0e" stroke="#6c3828"/>
+            <path d="M-127 0 0-71 127 0 0 71Z" fill="url(#deck)" stroke="#ff965a"/>
+            <path d="M-118 0 0-66 118 0 0 66Z" fill="#251b17" stroke="#703920"/>
+          </g>
+          <g id="api-glyph" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M-27-17H27V17H-27zM-27-6H27M-20-12h3m5 0h3M-11 1l-5 5 5 5M11 1l5 5-5 5M2 0l-4 12"/></g>
+          <g id="queue-glyph" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"><path d="M-24-16h48v10h-48zM-24 1h48v10h-48zM-17-11h5m-5 17h5"/></g>
+          <g id="worker-glyph" stroke="currentColor" stroke-width="3.5"><rect x="-19" y="-18" width="38" height="36" rx="3"/><path d="M-12-25v7M0-25v7M12-25v7M-12 18v7M0 18v7M12 18v7M-25-10h6m-6 10h6m-6 10h6M19-10h6m-6 10h6m-6 10h6M-9-9H9V9H-9z"/></g>
+          <g id="storage-glyph" stroke="currentColor" stroke-width="3"><ellipse cy="-13" rx="22" ry="9"/><path d="M-22-13v26c0 12 44 12 44 0v-26M-22 0c0 12 44 12 44 0"/></g>
+        </defs>
+        <rect width="620" height="440" fill="url(#lattice)" mask="url(#lab-mask)"/>
+        <g stroke="#52453e" stroke-width="1.3"><path d="m24 191 97 55 36-20 33 18m236-46 49 27 102-57m-40 109 38-21 31 18M217 54l54 30 47-26 79 44M93 105l177 100M460 335l-69 39-41-23-60 34-83-47"/><path d="m47 229 249 140 63-36M205 99l65-37m118 38 48-27 128 72" stroke-dasharray="3 5"/></g>
+        <g stroke="#94664e"><path d="M44 160h10m-5-5v10m156 179h10m-5-5v10m372-104h10m-5-5v10M381 48h10m-5-5v10M255 114h10m-5-5v10"/><circle cx="318" cy="58" r="3"/><circle cx="575" cy="256" r="3"/><circle cx="290" cy="385" r="3"/></g>
+        <ellipse cx="310" cy="228" rx="206" ry="168" fill="url(#heat)"/>
+        <g id="lab-wires"></g>
+        <use href="#core" x="310" y="228"/>
+        <use href="#core" x="310" y="202"/>
+        <path d="M183 225 310 296 437 225" stroke="#fb631d" opacity=".3" stroke-width="8"/>
+        <path d="M183 225 310 296 437 225" stroke="#ff8c49" stroke-width="2.5"/>
+        <g id="core-pins" stroke="#ffa767" stroke-width="2.8"/>
+        <ellipse cx="310" cy="189" rx="161" ry="113" fill="url(#heat)"/>
+        <g id="voxel" stroke-linejoin="round"></g>
+        <g id="lab-nodes"></g>
+      </svg>
+    </div>
+  </div>
+  <section class="simulation" aria-labelledby="sim-title">
+    <div class="sim-head">
+      <h2 id="sim-title"><svg aria-hidden="true"><use href="#flow"/></svg> Crash simulation</h2>
+      <span class="sample-flag">Sample data</span>
+      <div class="sim-controls">
+        <span id="sim-count">01 / 04</span>
+        <button id="sim-prev" aria-label="Previous scenario"><svg><use href="#back"/></svg></button>
+        <button id="sim-pause" aria-label="Pause simulation"><svg><use href="#pause"/></svg></button>
+        <button id="sim-next" aria-label="Next scenario"><svg><use href="#forward"/></svg></button>
+      </div>
+    </div>
+    <div id="scenario-options" role="group" aria-label="Choose a failure to simulate"></div>
+    <div class="sim-facts">
+      <div><span id="sim-phase">Fault injected</span><strong id="sim-fault"></strong></div>
+      <div><span><svg><use href="#cross"/></svg> Before fix</span><strong id="sim-before"></strong></div>
+      <div><span><svg><use href="#ok"/></svg> After retest</span><strong id="sim-after"></strong></div>
+    </div>
+  </section>
+  <section class="lab-walk" aria-labelledby="steps-title">
+    <div class="lab-label"><svg aria-hidden="true"><use href="#branch"/></svg> How it works</div>
+    <h2 id="steps-title">From GitHub repo to reviewed fix</h2>
+    <div class="lab-steps">
+      <article><div class="lab-mini"><div><svg><use href="#branch"/></svg> demo <span>·</span> 8d4d36f</div><div><svg><use href="#diff-icon"/></svg> live.mjs <span>· L57</span></div><div><svg><use href="#spark"/></svg> Interrupted log write</div></div>
+      <h3>01 <span>Generate crash tests</span></h3><p>Paste a GitHub URL and pick a commit. Tirion reviews eligible files across the repo or just the files you select, then writes tests tied to specific lines.</p></article>
+      <article><div class="lab-mini"><div><svg><use href="#terminal"/></svg> node:test <span>· Docker</span></div><div class="bad"><svg><use href="#cross"/></svg> Partial record visible</div><div class="good"><svg><use href="#ok"/></svg> Valid records retained</div></div>
+      <h3>02 <span>Reproduce the failure</span></h3><p>Review the tests and run them in an offline Docker sandbox. Inspect the failing assertion, stack trace and expected recovery side by side.</p></article>
+      <article><div class="lab-mini"><div><svg><use href="#spark"/></svg> Tirion <span>· live.mjs</span></div><div class="bad">− return lines</div><div class="good">+ return lines.slice(0, -1)</div></div>
+      <h3>03 <span>Fix, retest and review</span></h3><p>Let Tirion propose a focused patch. CrashLab reruns the identical tests in a fresh container. Review the diff, download it or open a draft PR once all checks pass.</p></article>
+    </div>
+    <div class="lab-links"><a href="#inspector"><svg><use href="#report"/></svg> Explore 12 sample tests <svg><use href="#arrow"/></svg></a><a href="#live"><svg><use href="#terminal"/></svg> View Night Shift logs <svg><use href="#arrow"/></svg></a></div>
+  </section>
+  <section class="lab-faq" aria-labelledby="start-title">
+    <div><h2 id="start-title">Connect your first repo</h2><p>Start with a public GitHub URL or <code>owner/repo</code>. You can review the file selection before you send any code to Tirion.</p><button id="start-home">Enter repository URL <svg><use href="#arrow"/></svg></button></div>
+    <div>
+      <details><summary>What can I run in the sandbox?</summary><p>Node.js with node:test and Python with unittest. The sandbox uses built-in libraries and has no network access. For other languages or projects with extra dependencies, download the generated tests for review.</p></details>
+      <details><summary>Can I use a private repository?</summary><p>Yes. Set CRASHLAB_GITHUB_REPO and a repository-scoped read token in CRASHLAB_GITHUB_TOKEN on the local server. Restart the server, then enter the repo URL. Never paste a token here.</p></details>
+      <details><summary>What does Tirion see?</summary><p>When you generate tests, filtered code from eligible files goes to your configured model. Whole-repo analysis supports up to eight batches plus synthesis. Repair sends filtered context and assertion details. Filters can miss secrets, so choose only code you can share.</p></details>
+      <details><summary>Will CrashLab change my repository?</summary><p>Connecting, testing and retesting leave GitHub unchanged. After all checks pass, review the diff and explicitly confirm a draft PR. Publishing requires separate write access to the repository. You can always download a proposed patch.</p></details>
+    </div>
+  </section>
+</section>
+<section id="inspector" aria-labelledby="report-title" hidden>
 <div class="hero">
 <div class="intro">
 <div class="kicker"><svg><use href="#cube"/></svg>inventory-worker <span>/</span> Sample report</div>
 <h1 id="report-title">One order.<br><em>Two reservations.</em></h1>
 <p>A customer ordered <b>4 units</b>. When a new version retried the same order, it reserved <b>4 more</b>.</p>
 <div class="actions">
-<button class="run" id="run" disabled><svg><use href="#play"/></svg><span id="run-label">Replay 12 tests</span></button>
+<button class="run" id="run" disabled><svg><use href="#play"/></svg><span id="run-label">Run 12 tests</span></button>
 <button id="review"><svg><use href="#diff-icon"/></svg>Review fix<svg><use href="#arrow"/></svg></button>
 </div>
 </div>
@@ -112,7 +220,7 @@
 </button>
 </div>
 <section class="explore" aria-labelledby="explore-title">
-<div class="section-top"><div><h2 id="explore-title">Explore the tests</h2><p>CrashLab retries the order across versions. Select a result to inspect the retry.</p></div><button id="guide"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2c-1 .8-2 1-2 3m0 3v.1"/></svg>How it works</button></div>
+<div class="section-top"><div><h2 id="explore-title">Explore the tests</h2><p>Play the recorded cases or select a result to inspect the retry.</p></div><div class="case-tour"><button id="tour" disabled><svg><use href="#play"/></svg><span id="tour-label">Play all 12</span></button><button id="guide"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2c-1 .8-2 1-2 3m0 3v.1"/></svg>How it works</button></div></div>
 <div class="workspace">
 <section class="box matrix"><div class="bar"><h3><svg><use href="#grid"/></svg>Test results</h3><span id="version-label">Original code</span></div>
 <div class="matrix-in">
@@ -317,4 +425,4 @@ v2  ACK   tenant-0:20261223-0-purchase-1    +4</pre></div></div>
 </section>
 </section>
 <footer><a class="gh" href="https://github.com/SauravMukherjee44/CrashLab" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 1a11.2 11.2 0 0 0-3.54 21.83c.56.1.76-.24.76-.54v-2.15c-3.1.67-3.76-1.31-3.76-1.31-.51-1.3-1.24-1.64-1.24-1.64-1.01-.7.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15.99 1.71 2.61 1.22 3.25.93.1-.72.39-1.22.7-1.5-2.48-.28-5.09-1.24-5.09-5.53 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.14a10.74 10.74 0 0 1 5.6 0c2.14-1.44 3.07-1.14 3.07-1.14.62 1.54.23 2.68.12 2.96.71.78 1.15 1.78 1.15 3 0 4.3-2.62 5.24-5.11 5.52.4.35.76 1.03.76 2.08v3.13c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 1Z"/></svg>GitHub<svg><use href="#link"/></svg></a><span>Omega orchestration <strong>·</strong> Tirion repair</span></footer>
-</main><script type="module" src="./ui.js"></script><script type="module" src="./console.js"></script><script type="module" src="./repo.js"></script></body></html>
+</main><script type="module" src="./ui.js"></script><script type="module" src="./console.js"></script><script type="module" src="./repo.js"></script><script type="module" src="./home.js"></script></body></html>

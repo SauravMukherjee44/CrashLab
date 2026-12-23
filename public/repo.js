@@ -38,6 +38,10 @@ function message(text = '', problem = false) {
 async function request(action, input, progress) {
   if (busy) return;
   busy = true;
+  const homeButtons = document.querySelectorAll('#home-connect button,#home-example');
+  homeButtons.forEach((button) => {
+    button.disabled = true;
+  });
   const controls = id('repository').querySelectorAll('input, select, button');
   controls.forEach((e) => {
     e.disabled = true;
@@ -64,6 +68,9 @@ async function request(action, input, progress) {
     message('Could not reach the local CrashLab server. Check npm start and try again.', true);
   } finally {
     busy = false;
+    homeButtons.forEach((button) => {
+      button.disabled = false;
+    });
     controls.forEach((e) => {
       e.disabled = false;
     });
@@ -300,6 +307,36 @@ function renderReport() {
     .replaceChildren(...sides.map(reference));
   grid();
 }
+id('home-connect').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (busy) return;
+  const field = id('home-url');
+  const value = field.value.trim().replace(/^github[.]com\//i, 'https://github.com/');
+  field.setCustomValidity('');
+  if (!/^(?:https:\/\/github[.]com\/)?[A-Za-z0-9-]+\/[A-Za-z0-9_.-]+\/?$/i.test(value)) {
+    field.setCustomValidity('Enter a GitHub repository URL or owner/repo.');
+    field.reportValidity();
+    return;
+  }
+  id('repo-url').value = value;
+  location.hash = '#repo';
+  if (
+    project?.repo.toLowerCase() ===
+    value
+      .replace(/^https:\/\/github[.]com\//i, '')
+      .replace(/\/$/, '')
+      .toLowerCase()
+  )
+    return;
+  await connect();
+});
+id('home-url').oninput = (event) => event.target.setCustomValidity('');
+id('home-example').onclick = () => {
+  const field = id('home-url');
+  field.value = 'SauravMukherjee44/CrashLab';
+  field.setCustomValidity('');
+  id('home-connect').requestSubmit();
+};
 id('connect-form').addEventListener('submit', (e) => {
   e.preventDefault();
   connect().catch(() => message('Failed to open repository.', true));
