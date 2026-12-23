@@ -11,3 +11,6 @@ coverage/
 .scannerwork/
 *.pem
 *.key
+
+# Only reviewed, filtered run logs belong in source control.
+runs/*.jsonl

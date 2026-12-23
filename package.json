@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "description": "",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "start": "node serve.mjs"
   },
   "license": "MIT",
   "type": "module",

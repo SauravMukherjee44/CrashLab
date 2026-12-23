@@ -3,19 +3,20 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, readFileSync, existsSync, appendFileSync, openSync, closeSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { setTimeout as sleep } from 'node:timers/promises';
 import { atomic, experiments } from './experiments.mjs';
 import { repair } from './repair.mjs';
 const args = process.argv.slice(2);
-const options = { dir: '.crashlab/demo', rounds: '73', interval: '300', seed: '20261223', candidate: './candidate.mjs' };
+const options = { dir: '', rounds: '1', interval: '0', seed: '20261223', candidate: './candidate.mjs' };
 for (let i = 0; i < args.length; i += 2) {
   const key = args[i]?.replace(/^--/, '');
   if (!(key in options) || args[i + 1] === undefined) throw Error(`Invalid option ${args[i]}`);
   options[key] = args[i + 1];
 }
 const rounds = Number(options.rounds), interval = Number(options.interval), seed = Number(options.seed);
-if (!Number.isInteger(rounds) || rounds < 1 || !Number.isFinite(interval) || interval < 0 || !Number.isSafeInteger(seed) || seed < 0) throw Error('Invalid rounds, interval or seed');
-const dir = resolve(options.dir), candidate = resolve(options.candidate);
+if (rounds !== 1 || interval !== 0 || !Number.isSafeInteger(seed) || seed < 0) throw Error('Only --rounds 1 --interval 0 and a nonnegative safe integer seed are supported');
+if (!options.dir) mkdirSync('.crashlab', { recursive: true });
+const dir = options.dir ? resolve(options.dir) : mkdtempSync(resolve('.crashlab/short-'));
+const candidate = resolve(options.candidate);
 mkdirSync(join(dir, 'runs'), { recursive: true });
 const manifestPath = join(dir, 'shift.json');
 const config = { rounds, interval, seed, candidate };
@@ -32,6 +33,12 @@ function lock() {
   }
 }
 lock();
+let modelScratch;
+const terminate = () => {
+  try { if (modelScratch) rmSync(modelScratch, { recursive: true, force: true }); }
+  finally { rmSync(lockPath, { force: true }); process.exit(143); }
+};
+process.once('SIGTERM', terminate);
 const publicLog = process.env.CRASHLAB_PUBLIC_LOG === '1';
 const logDir = publicLog ? resolve('runs') : join(dir, 'runs');
 if (publicLog && !/^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/.test(manifest.runId)) throw Error('Invalid public run id');
@@ -58,8 +65,6 @@ try {
     mkdirSync(directory, { recursive: true });
     const donePath = join(directory, 'done.json');
     if (existsSync(donePath)) { log('resume.decision', { round: round + 1, decision: 'skip-done' }); continue; }
-    const delay = manifest.started + round * interval * 1000 - Date.now();
-    if (delay > 0) await sleep(delay);
     const roundLog = (step, data) => log(step, { round: round + 1, ...data });
     roundLog('round.started', { seed: seed + round });
     const makeModel = modelRole => ({ id: `tirion-local-${modelRole}`, supports: ['text'], generate: async request => {
@@ -69,7 +74,7 @@ try {
         roundLog('model.offline', { role: modelRole, mode: 'deterministic', authoritative: false });
         return { content: prompt.includes('AUDIT_MEASURED') ? 'Measured ledger evidence is authoritative; report failed cases, never override results.' : ['beforeWrite', 'afterCommit', 'none'][(seed + round) % 3] };
       }
-      const scratch = mkdtempSync(join(tmpdir(), 'crashlab-model-'));
+      const scratch = modelScratch = mkdtempSync(join(tmpdir(), 'crashlab-model-'));
       try {
         const content = execFileSync('tirion', ['--in-process', '--mode', 'ask', '--no-subagents', '--prompt', prompt], { cwd: scratch, timeout: 65000, stdio: ['ignore', 'pipe', 'ignore'], encoding: 'utf8', maxBuffer: 1024 * 1024 }).trim().slice(0, 600);
         if (!content) throw Error('Empty model response');
@@ -78,7 +83,7 @@ try {
       } catch {
         roundLog('model.fallback', { role: modelRole, reason: 'model invocation failed or returned empty output', authoritative: false });
         return { content: 'afterCommit' };
-      } finally { rmSync(scratch, { recursive: true, force: true }); }
+      } finally { rmSync(scratch, { recursive: true, force: true }); modelScratch = undefined; }
     } });
     const models = [makeModel('explorer'), makeModel('auditor')];
     const role = (id, instructions) => ({ id, name: id, model: `tirion-local-${id}`, instructions, tools: [] });
@@ -120,4 +125,4 @@ try {
     roundLog('round.finished', { status: result.status, passed: evidence.passed, total: evidence.total, failed: evidence.failed });
     console.log(JSON.stringify({ round: round + 1, passed: evidence.passed, total: evidence.total, failed: evidence.failed, evidence: join(directory, 'evidence.json') }));
   }
-} finally { rmSync(lockPath, { force: true }); }
+} finally { process.removeListener('SIGTERM', terminate); rmSync(lockPath, { force: true }); }

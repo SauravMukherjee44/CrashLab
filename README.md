@@ -6,6 +6,12 @@ Can we deploy or roll back while a job is in flight? CrashLab checks a business 
 
 This local sample uses globally unique order IDs and synthetic inventory. A candidate refactor changes the reservation key from the order ID to a tenant-prefixed ID. Each version recognizes its own retries. When the worker changes between deliveries, the keys disagree. The experiment runs in separate Node processes with real SIGKILL failures. It never calls a commerce API.
 
+## Inspect the recorded round
+
+Run `npm ci` and `npm start` with Node.js 22.18+ and open http://127.0.0.1:4173. Select a case, compare the original worker with the proposed key and inspect the order ledger. Replay runs the twelve original cases once with fresh SQLite databases. No model or account is needed for the browser demo.
+
+The included snapshot records a sample run. The original passed 8 of 12 cases. The proposed change passed all 12. A reducer shortened a ten-delivery trace to two deliveries. Each version kept one reservation when paired with itself. With the release changed, the same order reserved eight units instead of four even without a crash.
+
 ## Try it locally
 
 Use macOS or Linux with Node.js 22.18+ and npm. Run from the repository root. Install [Tirion](https://www.tirioncode.com/reference/getting-started/install/) and configure a model for live runs. The CLI must work noninteractively on your PATH. This can consume provider quota. Only use trusted local candidate modules. They execute as your user. Live diagnosis sends bounded sample module text and synthetic audit data to your configured model.
@@ -22,9 +28,9 @@ For a trusted replacement implementation, pass `--candidate ./my-version.mjs`. E
 
 ## What the agents do
 
-1. Omega's Explorer uses Tirion to prioritize a boundary from the previous round's results. Every round still covers all three boundaries and all four version pairs.
+1. Omega's Explorer uses Tirion to prioritize a boundary for the selected seed. Every round still covers all three boundaries and all four version pairs.
 2. An Omega tool invokes the worker, records the process exits and audits both purchases. Each case has a fresh database. The three cases are termination before a write, termination after commit before acknowledgement, and an acknowledged message redelivered anyway.
-3. The repair step asks Tirion for a proposal once per campaign. Only a narrowly recognized stable order-ID key can be materialized from a trusted template. No arbitrary generated code is executed. The proposed module is replayed in a separate directory against the same inputs. This repair assumes global order-ID uniqueness. Tenant-local IDs would require a different migration.
+3. The repair step asks Tirion for a proposal once per run. Only a narrowly recognized stable order-ID key can be materialized from a trusted template. No arbitrary generated code is executed. The proposed module is replayed in a separate directory against the same inputs. This repair assumes global order-ID uniqueness. Tenant-local IDs would require a different migration.
 4. The Auditor receives measured counts and the proposal outcome. If a model call fails, the run logs a fallback. The ledger decides whether each experiment passed. No automated merge is implemented. A proposal still needs review and an external SonarQube check.
 
 ## Reproduce, interrupt and resume
@@ -37,18 +43,20 @@ The replay seed is the round's recorded seed. The round argument is zero-based. 
 
 For a separate recovery test, run the one-round command with a fresh directory. Stop the coordinator while workers are executing and repeat that exact command. Omega persists each superstep using atomic rename. A partially completed tool step can re-enter, which is why Omega warns about its tool journal. A separate result file per case prevents finished experiments being run again. An interrupted case may start over with a clean ledger. A completed round is skipped. A crash during the one-time model proposal can leave it pending for manual review.
 
-## Unattended campaign
+## Inspect the evidence
+
+Each invocation runs one round and exits. Use `--dir` to resume the same input. Use `CRASHLAB_PUBLIC_LOG=1` for a filtered timestamped log under `runs/`. The included log records one completed sample round. No background schedule is required.
+
+Each run stores evidence under `<dir>/runs/<run-id>/round-001/`. Inspect `evidence.json`, `repair.json`, `repair-verification/evidence.json`, and `done.json`. Keep session exports and local databases out of version control.
+
+To isolate the smallest reproducer for a specific order, replace ROUND below with that round directory. The reducer removes individual deliveries and checks whether the error survives removing the crash.
 
 ```sh
-CRASHLAB_PUBLIC_LOG=1 node shift.mjs --dir .crashlab/night --rounds 73 --interval 300
+node reduce.mjs ROUND/afterCommit-baseline-candidate/result.json
 ```
-
-The schedule runs from round 1 at startup to round 73 six hours later. Seeds vary order quantities, delivery counts, tenants and retry order. Let it finish uninterrupted on a powered, awake machine. Run the recovery demonstration in a separate directory.
-
-The timestamped public log is written to `runs/<run-id>.jsonl`. Without the environment flag it stays under the run directory. Local evidence lives in `<dir>/runs/<run-id>/round-NNN/`. Inspect `evidence.json`, `repair.json`, `repair-verification/evidence.json`, and `done.json`. Keep local state and session exports out of version control.
 
 ## Build and review
 
-Tirion authored the worker, experiments, agents, verification code and tests. Codex assisted with design, prompts, setup, integration checks, testing and documentation. The live provider for this build was ChatGPT through Tirion. Omega runs the orchestration and checkpoint logic. The design uses the [Omega crash-safe workflow recipe](https://github.com/future-agi/omega/tree/main/examples/cookbook/39-crash-safe-workflow) as an API reference.
+Tirion authored the worker, experiments, agents, verification code and tests. Codex assisted with design, prompts, setup, integration checks, testing, interface design and documentation. The live provider for this build was ChatGPT through Tirion. Omega runs the orchestration and checkpoint logic. The design uses the [Omega crash-safe workflow recipe](https://github.com/future-agi/omega/tree/main/examples/cookbook/39-crash-safe-workflow) as an API reference.
 
 SonarQube Cloud is a separate release check. This local build has no verified cloud gate. Before releasing, connect the repository and check the unchanged event gate on main. Experiment results apply only to the tested schedules and sample modules.

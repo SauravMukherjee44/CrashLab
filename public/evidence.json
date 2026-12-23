@@ -1,0 +1,3691 @@
+{
+  "completed": "2026-12-23T12:20:15.755Z",
+  "original": [
+    {
+      "first": "baseline",
+      "retry": "baseline",
+      "boundary": "afterCommit",
+      "pass": true,
+      "redeliveries": 4,
+      "audit": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        }
+      ],
+      "rows": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "key": "20261223-0-purchase-1",
+          "quantity": 4
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "key": "20261223-0-purchase-2",
+          "quantity": 4
+        }
+      ],
+      "exits": [
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "afterCommit",
+          "signal": "SIGKILL",
+          "expectedSignal": "SIGKILL",
+          "status": null,
+          "acknowledged": false,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "afterCommit",
+          "signal": "SIGKILL",
+          "expectedSignal": "SIGKILL",
+          "status": null,
+          "acknowledged": false,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "first": "baseline",
+      "retry": "candidate",
+      "boundary": "afterCommit",
+      "pass": false,
+      "redeliveries": 4,
+      "audit": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 2,
+            "quantity": 8
+          },
+          "pass": false
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 2,
+            "quantity": 8
+          },
+          "pass": false
+        }
+      ],
+      "rows": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "key": "20261223-0-purchase-1",
+          "quantity": 4
+        },
+        {
+          "orderId": "20261223-0-purchase-1",
+          "key": "tenant-0:20261223-0-purchase-1",
+          "quantity": 4
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "key": "20261223-0-purchase-2",
+          "quantity": 4
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "key": "tenant-0:20261223-0-purchase-2",
+          "quantity": 4
+        }
+      ],
+      "exits": [
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "afterCommit",
+          "signal": "SIGKILL",
+          "expectedSignal": "SIGKILL",
+          "status": null,
+          "acknowledged": false,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "afterCommit",
+          "signal": "SIGKILL",
+          "expectedSignal": "SIGKILL",
+          "status": null,
+          "acknowledged": false,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "first": "candidate",
+      "retry": "baseline",
+      "boundary": "afterCommit",
+      "pass": false,
+      "redeliveries": 4,
+      "audit": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 2,
+            "quantity": 8
+          },
+          "pass": false
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 2,
+            "quantity": 8
+          },
+          "pass": false
+        }
+      ],
+      "rows": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "key": "20261223-0-purchase-1",
+          "quantity": 4
+        },
+        {
+          "orderId": "20261223-0-purchase-1",
+          "key": "tenant-0:20261223-0-purchase-1",
+          "quantity": 4
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "key": "20261223-0-purchase-2",
+          "quantity": 4
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "key": "tenant-0:20261223-0-purchase-2",
+          "quantity": 4
+        }
+      ],
+      "exits": [
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "afterCommit",
+          "signal": "SIGKILL",
+          "expectedSignal": "SIGKILL",
+          "status": null,
+          "acknowledged": false,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "afterCommit",
+          "signal": "SIGKILL",
+          "expectedSignal": "SIGKILL",
+          "status": null,
+          "acknowledged": false,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "first": "candidate",
+      "retry": "candidate",
+      "boundary": "afterCommit",
+      "pass": true,
+      "redeliveries": 4,
+      "audit": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        }
+      ],
+      "rows": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "key": "tenant-0:20261223-0-purchase-1",
+          "quantity": 4
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "key": "tenant-0:20261223-0-purchase-2",
+          "quantity": 4
+        }
+      ],
+      "exits": [
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "afterCommit",
+          "signal": "SIGKILL",
+          "expectedSignal": "SIGKILL",
+          "status": null,
+          "acknowledged": false,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "afterCommit",
+          "signal": "SIGKILL",
+          "expectedSignal": "SIGKILL",
+          "status": null,
+          "acknowledged": false,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "first": "baseline",
+      "retry": "baseline",
+      "boundary": "beforeWrite",
+      "pass": true,
+      "redeliveries": 4,
+      "audit": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        }
+      ],
+      "rows": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "key": "20261223-0-purchase-1",
+          "quantity": 4
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "key": "20261223-0-purchase-2",
+          "quantity": 4
+        }
+      ],
+      "exits": [
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "beforeWrite",
+          "signal": "SIGKILL",
+          "expectedSignal": "SIGKILL",
+          "status": null,
+          "acknowledged": false,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "beforeWrite",
+          "signal": "SIGKILL",
+          "expectedSignal": "SIGKILL",
+          "status": null,
+          "acknowledged": false,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "first": "baseline",
+      "retry": "candidate",
+      "boundary": "beforeWrite",
+      "pass": true,
+      "redeliveries": 4,
+      "audit": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        }
+      ],
+      "rows": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "key": "tenant-0:20261223-0-purchase-1",
+          "quantity": 4
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "key": "tenant-0:20261223-0-purchase-2",
+          "quantity": 4
+        }
+      ],
+      "exits": [
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "beforeWrite",
+          "signal": "SIGKILL",
+          "expectedSignal": "SIGKILL",
+          "status": null,
+          "acknowledged": false,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "beforeWrite",
+          "signal": "SIGKILL",
+          "expectedSignal": "SIGKILL",
+          "status": null,
+          "acknowledged": false,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "first": "candidate",
+      "retry": "baseline",
+      "boundary": "beforeWrite",
+      "pass": true,
+      "redeliveries": 4,
+      "audit": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        }
+      ],
+      "rows": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "key": "20261223-0-purchase-1",
+          "quantity": 4
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "key": "20261223-0-purchase-2",
+          "quantity": 4
+        }
+      ],
+      "exits": [
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "beforeWrite",
+          "signal": "SIGKILL",
+          "expectedSignal": "SIGKILL",
+          "status": null,
+          "acknowledged": false,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "beforeWrite",
+          "signal": "SIGKILL",
+          "expectedSignal": "SIGKILL",
+          "status": null,
+          "acknowledged": false,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "first": "candidate",
+      "retry": "candidate",
+      "boundary": "beforeWrite",
+      "pass": true,
+      "redeliveries": 4,
+      "audit": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        }
+      ],
+      "rows": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "key": "tenant-0:20261223-0-purchase-1",
+          "quantity": 4
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "key": "tenant-0:20261223-0-purchase-2",
+          "quantity": 4
+        }
+      ],
+      "exits": [
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "beforeWrite",
+          "signal": "SIGKILL",
+          "expectedSignal": "SIGKILL",
+          "status": null,
+          "acknowledged": false,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "beforeWrite",
+          "signal": "SIGKILL",
+          "expectedSignal": "SIGKILL",
+          "status": null,
+          "acknowledged": false,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "first": "baseline",
+      "retry": "baseline",
+      "boundary": "none",
+      "pass": true,
+      "redeliveries": 4,
+      "audit": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        }
+      ],
+      "rows": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "key": "20261223-0-purchase-1",
+          "quantity": 4
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "key": "20261223-0-purchase-2",
+          "quantity": 4
+        }
+      ],
+      "exits": [
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "first": "baseline",
+      "retry": "candidate",
+      "boundary": "none",
+      "pass": false,
+      "redeliveries": 4,
+      "audit": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 2,
+            "quantity": 8
+          },
+          "pass": false
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 2,
+            "quantity": 8
+          },
+          "pass": false
+        }
+      ],
+      "rows": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "key": "20261223-0-purchase-1",
+          "quantity": 4
+        },
+        {
+          "orderId": "20261223-0-purchase-1",
+          "key": "tenant-0:20261223-0-purchase-1",
+          "quantity": 4
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "key": "20261223-0-purchase-2",
+          "quantity": 4
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "key": "tenant-0:20261223-0-purchase-2",
+          "quantity": 4
+        }
+      ],
+      "exits": [
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "first": "candidate",
+      "retry": "baseline",
+      "boundary": "none",
+      "pass": false,
+      "redeliveries": 4,
+      "audit": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 2,
+            "quantity": 8
+          },
+          "pass": false
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 2,
+            "quantity": 8
+          },
+          "pass": false
+        }
+      ],
+      "rows": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "key": "20261223-0-purchase-1",
+          "quantity": 4
+        },
+        {
+          "orderId": "20261223-0-purchase-1",
+          "key": "tenant-0:20261223-0-purchase-1",
+          "quantity": 4
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "key": "20261223-0-purchase-2",
+          "quantity": 4
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "key": "tenant-0:20261223-0-purchase-2",
+          "quantity": 4
+        }
+      ],
+      "exits": [
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "first": "candidate",
+      "retry": "candidate",
+      "boundary": "none",
+      "pass": true,
+      "redeliveries": 4,
+      "audit": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        }
+      ],
+      "rows": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "key": "tenant-0:20261223-0-purchase-1",
+          "quantity": 4
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "key": "tenant-0:20261223-0-purchase-2",
+          "quantity": 4
+        }
+      ],
+      "exits": [
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        }
+      ]
+    }
+  ],
+  "proposal": [
+    {
+      "first": "baseline",
+      "retry": "baseline",
+      "boundary": "beforeWrite",
+      "pass": true,
+      "redeliveries": 4,
+      "audit": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        }
+      ],
+      "rows": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "key": "20261223-0-purchase-1",
+          "quantity": 4
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "key": "20261223-0-purchase-2",
+          "quantity": 4
+        }
+      ],
+      "exits": [
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "beforeWrite",
+          "signal": "SIGKILL",
+          "expectedSignal": "SIGKILL",
+          "status": null,
+          "acknowledged": false,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "beforeWrite",
+          "signal": "SIGKILL",
+          "expectedSignal": "SIGKILL",
+          "status": null,
+          "acknowledged": false,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "first": "baseline",
+      "retry": "candidate",
+      "boundary": "beforeWrite",
+      "pass": true,
+      "redeliveries": 4,
+      "audit": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        }
+      ],
+      "rows": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "key": "20261223-0-purchase-1",
+          "quantity": 4
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "key": "20261223-0-purchase-2",
+          "quantity": 4
+        }
+      ],
+      "exits": [
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "beforeWrite",
+          "signal": "SIGKILL",
+          "expectedSignal": "SIGKILL",
+          "status": null,
+          "acknowledged": false,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "beforeWrite",
+          "signal": "SIGKILL",
+          "expectedSignal": "SIGKILL",
+          "status": null,
+          "acknowledged": false,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "first": "candidate",
+      "retry": "baseline",
+      "boundary": "beforeWrite",
+      "pass": true,
+      "redeliveries": 4,
+      "audit": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        }
+      ],
+      "rows": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "key": "20261223-0-purchase-1",
+          "quantity": 4
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "key": "20261223-0-purchase-2",
+          "quantity": 4
+        }
+      ],
+      "exits": [
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "beforeWrite",
+          "signal": "SIGKILL",
+          "expectedSignal": "SIGKILL",
+          "status": null,
+          "acknowledged": false,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "beforeWrite",
+          "signal": "SIGKILL",
+          "expectedSignal": "SIGKILL",
+          "status": null,
+          "acknowledged": false,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "first": "candidate",
+      "retry": "candidate",
+      "boundary": "beforeWrite",
+      "pass": true,
+      "redeliveries": 4,
+      "audit": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        }
+      ],
+      "rows": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "key": "20261223-0-purchase-1",
+          "quantity": 4
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "key": "20261223-0-purchase-2",
+          "quantity": 4
+        }
+      ],
+      "exits": [
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "beforeWrite",
+          "signal": "SIGKILL",
+          "expectedSignal": "SIGKILL",
+          "status": null,
+          "acknowledged": false,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "beforeWrite",
+          "signal": "SIGKILL",
+          "expectedSignal": "SIGKILL",
+          "status": null,
+          "acknowledged": false,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "first": "baseline",
+      "retry": "baseline",
+      "boundary": "afterCommit",
+      "pass": true,
+      "redeliveries": 4,
+      "audit": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        }
+      ],
+      "rows": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "key": "20261223-0-purchase-1",
+          "quantity": 4
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "key": "20261223-0-purchase-2",
+          "quantity": 4
+        }
+      ],
+      "exits": [
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "afterCommit",
+          "signal": "SIGKILL",
+          "expectedSignal": "SIGKILL",
+          "status": null,
+          "acknowledged": false,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "afterCommit",
+          "signal": "SIGKILL",
+          "expectedSignal": "SIGKILL",
+          "status": null,
+          "acknowledged": false,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "first": "baseline",
+      "retry": "candidate",
+      "boundary": "afterCommit",
+      "pass": true,
+      "redeliveries": 4,
+      "audit": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        }
+      ],
+      "rows": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "key": "20261223-0-purchase-1",
+          "quantity": 4
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "key": "20261223-0-purchase-2",
+          "quantity": 4
+        }
+      ],
+      "exits": [
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "afterCommit",
+          "signal": "SIGKILL",
+          "expectedSignal": "SIGKILL",
+          "status": null,
+          "acknowledged": false,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "afterCommit",
+          "signal": "SIGKILL",
+          "expectedSignal": "SIGKILL",
+          "status": null,
+          "acknowledged": false,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "first": "candidate",
+      "retry": "baseline",
+      "boundary": "afterCommit",
+      "pass": true,
+      "redeliveries": 4,
+      "audit": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        }
+      ],
+      "rows": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "key": "20261223-0-purchase-1",
+          "quantity": 4
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "key": "20261223-0-purchase-2",
+          "quantity": 4
+        }
+      ],
+      "exits": [
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "afterCommit",
+          "signal": "SIGKILL",
+          "expectedSignal": "SIGKILL",
+          "status": null,
+          "acknowledged": false,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "afterCommit",
+          "signal": "SIGKILL",
+          "expectedSignal": "SIGKILL",
+          "status": null,
+          "acknowledged": false,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "first": "candidate",
+      "retry": "candidate",
+      "boundary": "afterCommit",
+      "pass": true,
+      "redeliveries": 4,
+      "audit": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        }
+      ],
+      "rows": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "key": "20261223-0-purchase-1",
+          "quantity": 4
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "key": "20261223-0-purchase-2",
+          "quantity": 4
+        }
+      ],
+      "exits": [
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "afterCommit",
+          "signal": "SIGKILL",
+          "expectedSignal": "SIGKILL",
+          "status": null,
+          "acknowledged": false,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "afterCommit",
+          "signal": "SIGKILL",
+          "expectedSignal": "SIGKILL",
+          "status": null,
+          "acknowledged": false,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "first": "baseline",
+      "retry": "baseline",
+      "boundary": "none",
+      "pass": true,
+      "redeliveries": 4,
+      "audit": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        }
+      ],
+      "rows": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "key": "20261223-0-purchase-1",
+          "quantity": 4
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "key": "20261223-0-purchase-2",
+          "quantity": 4
+        }
+      ],
+      "exits": [
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "first": "baseline",
+      "retry": "candidate",
+      "boundary": "none",
+      "pass": true,
+      "redeliveries": 4,
+      "audit": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        }
+      ],
+      "rows": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "key": "20261223-0-purchase-1",
+          "quantity": 4
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "key": "20261223-0-purchase-2",
+          "quantity": 4
+        }
+      ],
+      "exits": [
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "first": "candidate",
+      "retry": "baseline",
+      "boundary": "none",
+      "pass": true,
+      "redeliveries": 4,
+      "audit": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        }
+      ],
+      "rows": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "key": "20261223-0-purchase-1",
+          "quantity": 4
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "key": "20261223-0-purchase-2",
+          "quantity": 4
+        }
+      ],
+      "exits": [
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "baseline",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "first": "candidate",
+      "retry": "candidate",
+      "boundary": "none",
+      "pass": true,
+      "redeliveries": 4,
+      "audit": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "quantity": 4,
+          "expected": {
+            "count": 1,
+            "quantity": 4
+          },
+          "actual": {
+            "count": 1,
+            "quantity": 4
+          },
+          "pass": true
+        }
+      ],
+      "rows": [
+        {
+          "orderId": "20261223-0-purchase-1",
+          "key": "20261223-0-purchase-1",
+          "quantity": 4
+        },
+        {
+          "orderId": "20261223-0-purchase-2",
+          "key": "20261223-0-purchase-2",
+          "quantity": 4
+        }
+      ],
+      "exits": [
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-2",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        },
+        {
+          "version": "candidate",
+          "orderId": "20261223-0-purchase-1",
+          "boundary": "none",
+          "signal": null,
+          "expectedSignal": null,
+          "status": 0,
+          "acknowledged": true,
+          "ok": true
+        }
+      ]
+    }
+  ],
+  "reduction": {
+    "reproduced": true,
+    "events": [
+      {
+        "version": "baseline",
+        "orderId": "20261223-0-purchase-1",
+        "boundary": "none"
+      },
+      {
+        "version": "candidate",
+        "orderId": "20261223-0-purchase-1",
+        "boundary": "none"
+      }
+    ],
+    "observed": {
+      "defect": true,
+      "valid": true,
+      "count": 2,
+      "units": 8,
+      "expectedUnits": 4
+    },
+    "expectedUnits": 4,
+    "crashNeeded": false,
+    "withoutCrash": {
+      "defect": true,
+      "valid": true,
+      "count": 2,
+      "units": 8,
+      "expectedUnits": 4
+    },
+    "originalEventCount": 10,
+    "reductionReplayCount": 19,
+    "minimality": {
+      "oneEventDeletionMinimal": true,
+      "deletions": [
+        {
+          "defect": false,
+          "valid": true,
+          "count": 1,
+          "units": 4,
+          "expectedUnits": 4
+        },
+        {
+          "defect": false,
+          "valid": true,
+          "count": 1,
+          "units": 4,
+          "expectedUnits": 4
+        }
+      ]
+    },
+    "sameVersion": {
+      "baseline": {
+        "defect": false,
+        "valid": true,
+        "count": 1,
+        "units": 4,
+        "expectedUnits": 4
+      },
+      "candidate": {
+        "defect": false,
+        "valid": true,
+        "count": 1,
+        "units": 4,
+        "expectedUnits": 4
+      }
+    }
+  }
+}
