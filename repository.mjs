@@ -190,7 +190,8 @@ async function runRepository(input) {
 
 export async function repositoryRoute(req, send) {
   const json = (status, value) => send(status, JSON.stringify(value), 'application/json');
-  if (req.headers.origin !== 'http://' + req.headers.host || req.headers['x-crashlab'] !== 'repository')
+  // serve.mjs rejects every mismatched Origin. Also reject missing origins on these POSTs.
+  if (!req.headers.origin || req.headers['x-crashlab'] !== 'repository')
     return json(403, { error: 'Forbidden' });
   try {
     const input = await body(req);
