@@ -9,6 +9,8 @@ import { serveLive } from './live.mjs';
 
 const hosts = new Set(['localhost:4173', '127.0.0.1:4173']);
 const files = new Map([
+  ['/analysis.js', ['analysis.js', 'text/javascript; charset=utf-8']],
+  ['/analysis.css', ['analysis.css', 'text/css; charset=utf-8']],
   ['/repo.css', ['repo.css', 'text/css; charset=utf-8']],
   ['/repo.js', ['repo.js', 'text/javascript; charset=utf-8']],
   ['/console.css', ['console.css', 'text/css; charset=utf-8']],
@@ -29,7 +31,7 @@ const server = createServer(async (req, res) => {
   try {
     if (!hosts.has(req.headers.host)) return send(403, 'Invalid Host');
     if (req.headers.origin !== undefined && req.headers.origin !== `http://${req.headers.host}`) return send(403, 'Forbidden');
-    if (req.method === 'POST' && ['/api/repo/inspect','/api/repo/run'].includes(req.url)) return await repositoryRoute(req, send);
+    if (req.method === 'POST' && ['/api/repo/inspect','/api/repo/run','/api/repo/sources','/api/repo/generate'].includes(req.url)) return await repositoryRoute(req, send);
     if (req.method === 'GET' && req.url === '/api/live') return serveLive(req, res);
     if (req.method === 'GET' && files.has(req.url)) {
       const [name, type] = files.get(req.url);

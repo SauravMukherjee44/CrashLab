@@ -1,0 +1,351 @@
+.tools,
+.tools button,
+.ai-heading,
+.ai-icon,
+.ai-actions,
+.source-head,
+#ai-files,
+#ai-files button,
+#add-source,
+#ai-progress,
+.scenario > div,
+.ai-code-bar,
+.secondary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tools {
+  gap: 26px;
+  margin: 22px 0 24px;
+  border-bottom: 1px solid var(--line);
+  scroll-margin: 24px;
+}
+.tools button {
+  position: relative;
+  bottom: -1px;
+  border-bottom: 2px solid transparent;
+  padding: 11px 0 13px;
+  gap: 7px;
+  color: var(--soft);
+  font-weight: 520;
+}
+.tools button[aria-pressed='true'] {
+  border-color: var(--hot);
+  color: var(--text);
+}
+.tools button[aria-pressed='true'] svg {
+  color: var(--hot);
+}
+.ai-heading {
+  gap: 16px;
+}
+.ai-heading > div:nth-child(2) {
+  flex: 1;
+}
+.ai-heading p {
+  max-width: 625px;
+  margin: 6px 0 0;
+}
+.ai-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  background: #302119;
+  color: #ff9564;
+  border: 1px solid #573624;
+  justify-content: center;
+  flex: none;
+}
+.ai-icon svg:not(.shipment) {
+  width: 24px;
+  height: 24px;
+}
+#analysis-setup {
+  padding: 29px 31px;
+  background: linear-gradient(115deg, #201914, #131316 48%);
+}
+.ai-inputs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin: 26px 0 20px;
+}
+.ai-inputs label {
+  min-width: 0;
+}
+.source-head,
+.ai-actions {
+  justify-content: space-between;
+}
+#repository .source-head h3 {
+  font-size: 14px;
+  font-weight: 550;
+}
+#ai-count,
+.ai-actions span,
+#ai-meta,
+#ai-progress time {
+  font: 12px var(--mono);
+  color: var(--soft);
+}
+#ai-files {
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 12px 0;
+}
+#ai-files button {
+  font: 12px var(--mono);
+  color: #dedee3;
+  padding: 7px 10px;
+  background: #212126;
+  border: 1px solid #35353d;
+  border-radius: 7px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+#ai-files button span {
+  color: #b1b1bc;
+  font-size: 15px;
+  line-height: 1;
+}
+#ai-files button:hover {
+  border-color: var(--hot);
+}
+#edit-sources {
+  font-size: 13px;
+  margin: 4px 0 20px;
+}
+#edit-sources summary {
+  cursor: pointer;
+  color: #ffab80;
+}
+#edit-sources p {
+  margin: 10px 0 0;
+}
+#add-source {
+  align-items: flex-end;
+  margin-bottom: 10px;
+}
+.secondary {
+  height: 38px;
+  font-weight: 540;
+  font-size: 13px;
+  padding: 0 13px;
+  border: 1px solid #404047;
+  background: #1b1b20;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+.secondary:hover {
+  background: #2a2a30;
+}
+#add-source button {
+  height: 43px;
+}
+.share-note {
+  padding-top: 17px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+#repository .private-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+#repository .private-check input {
+  height: 17px;
+  width: 17px;
+  margin: 0;
+  flex: none;
+  accent-color: var(--hot);
+}
+.ai-actions {
+  margin-top: 17px;
+  flex-wrap: wrap;
+}
+#ai-progress {
+  padding: 17px 20px;
+  margin: 16px 0 0;
+  border-radius: 10px;
+  background: #211913;
+  gap: 18px;
+  font-size: 13px;
+}
+#ai-progress > span {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid #553324;
+  border-top-color: var(--hot);
+  animation: loading 1s linear infinite;
+  flex: none;
+}
+#ai-progress time {
+  margin-left: auto;
+  color: var(--hot);
+}
+#ai-meta {
+  color: #ff9c68;
+  margin-bottom: 6px;
+}
+#ai-overview {
+  font-size: 16px;
+  margin: 20px 0;
+}
+#ai-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 16px;
+}
+.scenario {
+  padding: 20px;
+}
+.scenario > div {
+  justify-content: space-between;
+  align-items: flex-start;
+  font: 12px var(--mono);
+  color: var(--hot);
+  margin-bottom: 12px;
+}
+#repository .scenario a {
+  font-size: 12px;
+  text-align: right;
+}
+#repository .scenario h3 {
+  font-size: 17px;
+  line-height: 1.4;
+}
+.scenario p {
+  margin: 8px 0 15px;
+  font-size: 14px;
+}
+#repository .scenario code {
+  display: block;
+  padding: 10px 12px;
+  white-space: pre-wrap;
+  background: #0a0a0d;
+  border-radius: 6px;
+  color: #f7b994;
+}
+.scenario dl {
+  margin: 0;
+}
+.scenario dt {
+  font-size: 12px;
+  margin: 14px 0 4px;
+  color: var(--soft);
+}
+.scenario dt:last-of-type {
+  color: var(--green);
+}
+.scenario dd {
+  margin: 0;
+  font-size: 14px;
+}
+.code-box {
+  margin-top: 20px;
+}
+.ai-code-bar {
+  padding: 15px 20px;
+  flex-wrap: wrap;
+}
+.ai-code-bar h3 {
+  margin-right: auto;
+}
+#repository .ai-code-bar button {
+  height: 36px;
+  font-size: 13px;
+}
+.code-box p {
+  padding: 0 20px 13px;
+  font-size: 13px;
+}
+.code-box pre {
+  border-top: 1px solid var(--line);
+  max-height: 500px;
+}
+#repository .code-box pre code {
+  color: #e1e5f1;
+  font: 12px/1.7 var(--mono);
+}
+@media (max-width: 680px) {
+  .tools {
+    gap: 17px;
+    margin: 14px 0 18px;
+  }
+  .tools button {
+    font-size: 12px;
+  }
+  #analysis-setup,
+  .scenario {
+    padding: 17px;
+  }
+  .ai-heading {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .ai-heading > div:nth-child(2) {
+    min-width: 180px;
+  }
+  .ai-icon {
+    height: 36px;
+    width: 36px;
+    border-radius: 10px;
+  }
+  .ai-icon svg:not(.shipment) {
+    height: 20px;
+    width: 20px;
+  }
+  .ai-actions .primary {
+    width: 100%;
+  }
+  .ai-code-bar {
+    padding: 14px;
+  }
+  .ai-code-bar h3 {
+    width: 100%;
+  }
+  #repository .ai-inputs select {
+    font-size: 12px;
+  }
+  #ai-progress {
+    gap: 10px;
+    padding: 13px;
+  }
+}
+
+@media (min-width: 681px) {
+  #repository .r-top {
+    margin: 23px 0 14px;
+  }
+  .tools {
+    margin: 13px 0 18px;
+  }
+  #analysis-setup {
+    padding: 21px 25px;
+  }
+  .ai-inputs {
+    margin: 15px 0;
+  }
+  .ai-heading p {
+    max-width: 710px;
+  }
+  #edit-sources {
+    margin: 2px 0 13px;
+  }
+  .share-note {
+    padding-top: 12px;
+  }
+  .ai-actions {
+    margin-top: 12px;
+  }
+}
+@media (min-width: 881px) {
+  .scenario:nth-child(3):last-child {
+    grid-column: 1/-1;
+  }
+}

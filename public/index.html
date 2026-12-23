@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark"><title>CrashLab • Release report</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2036%2032%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cpath%20fill%3D%22%23ff793e%22%20stroke%3D%22none%22%20d%3D%22M4%200h4v4H4zm24%200h4v4h-4zM8%204h4v4h12V4h4v4h4v4h4v12h-4v4h-5v4h-5v-4h-8v4H9v-4H4v-4H0V12h4V8h4Z%22/%3E%3Cpath%20fill%3D%22%23100e0e%22%20stroke%3D%22none%22%20d%3D%22M6%2013h3v3h3v-3h3v3h-3v3h3v3h-3v-3H9v3H6v-3h3v-3H6zm16%200h6v9h-6z%22/%3E%3C/svg%3E">
-<link rel="stylesheet" href="./console.css"><link rel="stylesheet" href="./ui.css"><link rel="stylesheet" href="./repo.css"></head>
+<link rel="stylesheet" href="./console.css"><link rel="stylesheet" href="./ui.css"><link rel="stylesheet" href="./repo.css"><link rel="stylesheet" href="./analysis.css"></head>
 <body>
 <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
 <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 22V12M7.5 4.5l9 5"/></symbol>
@@ -24,7 +24,7 @@
 <symbol id="spark" viewBox="0 0 24 24"><path d="m10 4 2.5 7L19 13l-6.5 2L10 22l-2.5-7L1 13l6.5-2ZM19 1v6m-3-3h6"/></symbol>
 </svg>
 <header><div class="container nav">
-<a class="brand" href="#inspector" aria-label="CrashLab home"><svg viewBox="0 0 36 32" aria-hidden="true"><path fill="currentColor" stroke="none" d="M4 0h4v4H4zm24 0h4v4h-4zM8 4h4v4h12V4h4v4h4v4h4v12h-4v4h-5v4h-5v-4h-8v4H9v-4H4v-4H0V12h4V8h4Z"/><path fill="#100e0e" stroke="none" d="M6 13h3v3h3v-3h3v3h-3v3h3v3h-3v-3H9v3H6v-3h3v-3H6zm16 0h6v9h-6z"/></svg>CrashLab</a>
+<a class="brand" href="#repo" aria-label="CrashLab home"><svg viewBox="0 0 36 32" aria-hidden="true"><path fill="currentColor" stroke="none" d="M4 0h4v4H4zm24 0h4v4h-4zM8 4h4v4h12V4h4v4h4v4h4v12h-4v4h-5v4h-5v-4h-8v4H9v-4H4v-4H0V12h4V8h4Z"/><path fill="#100e0e" stroke="none" d="M6 13h3v3h3v-3h3v3h-3v3h3v3h-3v-3H9v3H6v-3h3v-3H6zm16 0h6v9h-6z"/></svg>CrashLab</a>
 <nav class="views" aria-label="CrashLab views"><a href="#inspector" id="inspect-link" aria-current="page"><svg><use href="#report"/></svg>Sample report</a><a href="#live" id="live-link"><svg viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m8 0h8"/></svg>Live Console<i></i></a></nav>
 <a class="gh connect" href="#repo" id="repo-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 1a11.2 11.2 0 0 0-3.54 21.83c.56.1.76-.24.76-.54v-2.15c-3.1.67-3.76-1.31-3.76-1.31-.51-1.3-1.24-1.64-1.24-1.64-1.01-.7.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15.99 1.71 2.61 1.22 3.25.93.1-.72.39-1.22.7-1.5-2.48-.28-5.09-1.24-5.09-5.53 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.14a10.74 10.74 0 0 1 5.6 0c2.14-1.44 3.07-1.14 3.07-1.14.62 1.54.23 2.68.12 2.96.71.78 1.15 1.78 1.15 3 0 4.3-2.62 5.24-5.11 5.52.4.35.76 1.03.76 2.08v3.13c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 1Z"/></svg><span id="repo-label">Connect repo</span></a>
 </div></header>
@@ -158,7 +158,7 @@ v2  ACK   tenant-0:20261223-0-purchase-1    +4</pre></div></div>
 <section id="start-repo">
 <div class="r-start box">
 <div class="r-heading"><div class="r-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 1a11.2 11.2 0 0 0-3.54 21.83c.56.1.76-.24.76-.54v-2.15c-3.1.67-3.76-1.31-3.76-1.31-.51-1.3-1.24-1.64-1.24-1.64-1.01-.7.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15.99 1.71 2.61 1.22 3.25.93.1-.72.39-1.22.7-1.5-2.48-.28-5.09-1.24-5.09-5.53 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.14a10.74 10.74 0 0 1 5.6 0c2.14-1.44 3.07-1.14 3.07-1.14.62 1.54.23 2.68.12 2.96.71.78 1.15 1.78 1.15 3 0 4.3-2.62 5.24-5.11 5.52.4.35.76 1.03.76 2.08v3.13c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 1Z"/></svg></div><div><h1>Connect a repository</h1>
-<p>Check whether a retry across two versions can reserve stock twice or lose an order.</p></div></div>
+<p>Let Tirion find failure scenarios in your code and write crash tests for your project.</p></div></div>
 <form id="connect-form">
 <label for="repo-url">GitHub repository</label>
 <div class="r-entry"><input id="repo-url" type="text" placeholder="https://github.com/owner/repo" required maxlength="180" autocomplete="off" autocapitalize="none" spellcheck="false"><button class="primary" id="inspect-submit">Connect <svg><use href="#arrow"/></svg></button></div>
@@ -169,14 +169,55 @@ v2  ACK   tenant-0:20261223-0-purchase-1    +4</pre></div></div>
 <details class="r-help"><summary>Connecting a private repository</summary>
 <p>On the machine running CrashLab, set <code>CRASHLAB_GITHUB_REPO</code> to one <code>owner/repo</code> and supply <code>CRASHLAB_GITHUB_TOKEN</code> through your environment. Use a fine-grained token with read-only Contents access to that repository. Restart the web server, then enter the repo name above. Never paste a token into this form.</p></details>
 <div class="r-steps">
-<div><svg><use href="#branch"/></svg><h3>Choose two versions</h3><p>Pick commits or two files at the same commit. CrashLab reads the reservation keys.</p></div>
-<div><svg><use href="#retry"/></svg><h3>Run 12 local tests</h3><p>Replay two synthetic orders across crashes, retries, deploys and rollbacks.</p></div>
-<div><svg><use href="#stack"/></svg><h3>Check the evidence</h3><p>See exactly which orders were lost or duplicated in a temporary SQLite database.</p></div>
+<div><svg><use href="#branch"/></svg><h3>Choose a revision</h3><p>Connect a GitHub repo. CrashLab suggests source files, tests and build manifests.</p></div>
+<div><svg><use href="#retry"/></svg><h3>Find failure scenarios</h3><p>Tirion traces what could happen if a write stops midway or a dependency times out.</p></div>
+<div><svg><use href="#stack"/></svg><h3>Review the tests</h3><p>Follow each scenario to its source line, then download a test file for your project.</p></div>
 </div>
 </section>
 <div id="connected" hidden>
 <div class="r-project"><h1 id="repo-name">Connected repository</h1><a id="open-repo" target="_blank" rel="noreferrer">View on GitHub <svg><use href="#link"/></svg></a></div>
 <div id="repo-info"></div>
+<div id="tools" class="tools" role="group" aria-label="Repository tools">
+ <button type="button" id="tirion-view" aria-pressed="true"><svg><use href="#spark"/></svg>Tirion analysis</button>
+ <button type="button" id="replay-view" aria-pressed="false"><svg><use href="#retry"/></svg>Reservation replay</button>
+</div>
+<section id="analysis" aria-label="Generate repository tests">
+<div id="analysis-setup" class="box">
+  <div class="ai-heading"><div class="ai-icon"><svg><use href="#spark"/></svg></div>
+  <div><h2>Generate crash tests</h2>
+  <p>Tirion looks for places where work could be lost, duplicated or left unfinished. It writes tests using the functions and test framework it finds.</p></div></div>
+  <div class="ai-inputs">
+   <label>Revision<select id="ai-revision"></select></label>
+   <label id="ai-custom" hidden>Full commit SHA<input id="ai-sha" maxlength="40" autocomplete="off" spellcheck="false" placeholder="40-character commit SHA"></label>
+  </div>
+  <div class="source-head"><h3>Source selection</h3><span id="ai-count"></span></div>
+  <div id="ai-files"></div>
+  <details id="edit-sources"><summary>Customize files</summary>
+    <p>Include an implementation and, if available, an example test and a dependency manifest. Suggestions favor files that handle state or retries.</p>
+    <form id="add-source"><input id="ai-path" list="ai-options" placeholder="Search files or enter a path" aria-label="Source file path" autocomplete="off" maxlength="230" spellcheck="false" required><datalist id="ai-options"></datalist><button class="secondary">Add file</button></form>
+    <button type="button" class="quiet" id="reset-sources">Restore automatic selection</button>
+  </details>
+  <p class="share-note">Tirion sends excerpts to your model when you generate tests. Exclude sensitive files. Usage may incur charges.</p>
+  <label class="private-check" id="private-wrap" hidden><input id="private-ok" type="checkbox">I have permission to share these private source excerpts with the configured model.</label>
+  <div class="ai-actions"><span>Up to 5 files · 128 KB each</span><button class="primary" id="generate"><svg><use href="#spark"/></svg>Generate crash tests</button></div>
+</div>
+<div id="ai-progress" role="status" hidden><span></span><div><b>Generating with Tirion</b><p>Reading the selected revision and drafting tests. You can switch views while this runs.</p></div><time id="ai-elapsed"></time></div>
+<div id="analysis-result" hidden>
+  <div class="ai-heading"><div class="ai-icon"><svg><use href="#spark"/></svg></div>
+  <div><div id="ai-meta"></div><h2 id="ai-title">Generated crash tests</h2></div>
+  <button class="secondary" id="ai-edit">Edit selection</button></div>
+  <p id="ai-overview"></p>
+  <div id="ai-cards"></div>
+  <section class="box code-box" aria-label="Test file">
+    <div class="ai-code-bar"><h3><svg><use href="#diff-icon"/></svg><span id="ai-filename"></span></h3>
+    <button id="ai-copy" class="secondary">Copy</button><button id="ai-download" class="primary">Download test file</button></div>
+    <p>Generated code · Not run. Review the file and its imports before running it in your own test environment.</p>
+    <pre><code id="ai-code"></code></pre>
+  </section>
+  <div class="ai-actions"><span id="ai-coverage"></span><button class="secondary" id="ai-export">Export report JSON</button></div>
+</div>
+</section>
+<div id="reservation-tool" hidden>
 <section id="configure">
 <button id="back-result" class="quiet" hidden>← Last report</button>
 <form id="run-form">
@@ -220,8 +261,9 @@ v2  ACK   tenant-0:20261223-0-purchase-1    +4</pre></div></div>
 <p class="r-hint">This check applies the selected key formats to two synthetic orders in CrashLab’s worker. It does not run your application or certify the entire release.</p>
 </section>
 </div>
+</div>
 <div id="repo-status" hidden role="status"></div>
-<div class="r-privacy">CrashLab uses read-only GitHub requests. No clones, installs or repository scripts. Connection details and the latest result stay in this tab until you disconnect or close it.</div>
+<div class="r-privacy">GitHub access is read-only. CrashLab never runs repository scripts or generated code. Connection details and results stay in this tab until disconnect. Tirion and its provider may retain model requests.</div>
 </section>
 
 <section id="console" hidden aria-labelledby="console-title">

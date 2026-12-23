@@ -1,14 +1,8 @@
+import { generateSuite, sourceIndex, pinnedSha as checkSha } from './discovery.mjs';
 import { Worker } from 'node:worker_threads';
 import { github, parseRepo, RepoError } from './github.mjs';
 
-const shaPattern = /^[a-f0-9]{40}$/;
 const maxFile = 16 * 1024;
-function checkSha(sha) {
-  if (typeof sha !== 'string' || !shaPattern.test(sha))
-    throw new RepoError('Choose a commit or enter its 40-character SHA.');
-  return sha;
-}
-
 function filePath(value) {
   if (typeof value !== 'string' || value.length > 240 || !/\.(?:m?js|ts|json)$/.test(value)) return false;
   return value.split('/').every((part) => /^[a-zA-Z0-9_.@-]+$/.test(part) && part !== '.' && part !== '..');
@@ -17,7 +11,7 @@ function filePath(value) {
 async function listFiles(repo, sha, read) {
   try {
     const result = await read(repo, '/git/trees/' + sha + '?recursive=1');
-    return result.tree
+    const files = result.tree
       .filter(
         (item) =>
           item.type === 'blob' && item.mode !== '120000' && item.size <= maxFile && filePath(item.path),
@@ -29,9 +23,10 @@ async function listFiles(repo, sha, read) {
           Number(/crashlab|reservation|candidate|baseline/i.test(a)),
       )
       .slice(0, 200);
+    return { files, analysis: sourceIndex(result.tree) };
   } catch {
     // Large trees can exceed GitHub's response limit. The path fields also accept typed paths.
-    return [];
+    return { files: [], analysis: sourceIndex([]) };
   }
 }
 
@@ -49,8 +44,16 @@ export async function inspectRepository(input, read = github) {
     subject: item.commit.message.split('\n')[0].slice(0, 100),
   }));
   const refs = branches.map((item) => ({ name: item.name, sha: checkSha(item.commit.sha) }));
-  const files = await listFiles(repo, commits[0].sha, read);
-  return { repo: info.full_name, private: info.private, branch: info.default_branch, commits, refs, files };
+  const { files, analysis } = await listFiles(repo, commits[0].sha, read);
+  return {
+    repo: info.full_name,
+    private: info.private,
+    branch: info.default_branch,
+    commits,
+    refs,
+    files,
+    analysis,
+  };
 }
 
 // Treat repository files as data. Unknown JS, imports and expressions are rejected.
@@ -188,6 +191,21 @@ async function runRepository(input) {
   }
 }
 
+async function dispatch(url, input) {
+  switch (url) {
+    case '/api/repo/inspect':
+      return inspectRepository(input.repo);
+    case '/api/repo/run':
+      return runRepository(input);
+    case '/api/repo/sources':
+      return listFiles(parseRepo(input.repo), checkSha(input.sha), github);
+    case '/api/repo/generate':
+      return generateSuite(input);
+    default:
+      throw new RepoError('Unknown operation.', 404);
+  }
+}
+
 export async function repositoryRoute(req, send) {
   const json = (status, value) => send(status, JSON.stringify(value), 'application/json');
   // serve.mjs rejects every mismatched Origin. Also reject missing origins on these POSTs.
@@ -195,8 +213,7 @@ export async function repositoryRoute(req, send) {
     return json(403, { error: 'Forbidden' });
   try {
     const input = await body(req);
-    const result =
-      req.url === '/api/repo/inspect' ? await inspectRepository(input.repo) : await runRepository(input);
+    const result = await dispatch(req.url, input);
     json(200, result);
   } catch (error) {
     if (error instanceof RepoError) return json(error.status, { error: error.message });

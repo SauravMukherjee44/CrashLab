@@ -2,15 +2,36 @@
 
 [![Quality gate](https://sonarcloud.io/api/project_badges/measure?project=SauravMukherjee44_CrashLab&metric=alert_status)](https://sonarcloud.io/project/overview?id=SauravMukherjee44_CrashLab)
 
-**Both versions pass. The handoff fails.**
+**Turn a GitHub revision into recovery tests.**
 
-Can we deploy or roll back while a job is in flight? CrashLab checks a business rule across a worker upgrade. Every order must reserve its requested quantity once, and a second valid purchase must still succeed. It measures actual SQLite rows after each experiment.
+Connect a GitHub repository and pick a commit. CrashLab suggests implementation files, an existing test and a manifest. Tirion uses excerpts to propose realistic interruptions and write tests in the project's own language. Each scenario links to evidence in the pinned commit and names the behavior the test should check.
 
-This local sample uses globally unique order IDs and synthetic inventory. A candidate refactor changes the reservation key from the order ID to a tenant-prefixed ID. Each version recognizes its own retries. When the worker changes between deliveries, the keys disagree. The experiment runs in separate Node processes with real SIGKILL failures. It never calls a commerce API.
+## Generate tests with Tirion
 
-## Connect your GitHub repository
+1. Use Node.js 22.18+ and npm on macOS or Linux. Install [Tirion](https://www.tirioncode.com/reference/getting-started/install/) and configure a model that works in headless ask mode. Set `CRASHLAB_TIRION` to the absolute executable path if it is outside the supported installation directories.
+2. Run `npm ci` and `npm start`. Open [Connect repo](http://127.0.0.1:4173/#repo). Enter a GitHub URL or `owner/repo`. Reading public GitHub metadata needs no sign-in.
+3. Select a revision under **Tirion analysis**. Review the proposed files. **Customize files** lets you remove irrelevant files or add a specific repository path. Include the code that owns the operation and, if available, a test showing how to invoke it.
+4. **Generate crash tests** sends selected excerpts to the configured model. Review the scenarios, linked lines and assertions. Download the test file or export the JSON report with commit, source references and generated code.
+5. Review the proposed path, imports, dependencies, side effects and assertions before placing the file in an isolated checkout of the pinned revision. Run your usual test runner there. The UI labels drafts as unexecuted. A proposed failure mode is a hypothesis until tested.
 
-Start the local server with `npm ci` and `npm start`. Open [Connect repo](http://127.0.0.1:4173/#repo), paste a public GitHub URL or `owner/repo`, and select **Connect**. No account or model is required for a public repository.
+For example, on CrashLab's own repo, select `live.mjs`, `live.test.mjs` and `package.json` to target recovery after interrupted event-log writes. On a retry library, select its sync and async implementations and tests to target timeout, retry exhaustion and cancellation.
+
+### Scope and data handling
+
+- The reader recognizes many common source formats including JavaScript, TypeScript, Python, Go, Java, Rust, Ruby, PHP, Swift and C#. Repositories without supported application code or with insufficient context may need different files. There is no guarantee of a runnable suite for every repository.
+- Selection uses file names and paths. The model sees numbered excerpts from up to five files of at most 128 KB each. Implementation excerpts are limited to 6,500 characters each, supporting files to 2,800. A large or truncated directory listing can require manual path entry. No full-repository coverage is implied.
+- Requests use the existing local Tirion configuration. CrashLab starts a short-lived ask-mode session in a temporary directory, disables tools and subagents, and passes source as data on standard input. GitHub credentials are excluded from the CLI environment. No repository code or generated test is executed by this flow. Model calls may consume quota. Tirion or the configured provider may retain request data.
+- Common sensitive paths and lines are filtered heuristically. This cannot guarantee secret removal. Choose only files you are authorized to share and avoid sensitive code. Private repositories require an additional explicit confirmation before generation. No generation happens just by connecting.
+- CrashLab validates the response shape, test IDs and source line references. It displays code as text and keeps the latest draft in browser session storage. Disconnect clears this tab's saved results. Invalid or unavailable responses produce an error instead of a sample.
+- The reservation replay and the Night Shift worker remain separate. No run is scheduled by analyzing a GitHub repository.
+
+## Optional reservation replay
+
+Can we deploy or roll back while a job is in flight? This adapter checks that every order reserves its requested quantity once and that a second valid purchase still succeeds. It measures SQLite rows after each experiment.
+
+The local sample uses globally unique order IDs and synthetic inventory. A candidate refactor changes the reservation key from the order ID to a tenant-prefixed ID. Each version recognizes its own retries. When the worker changes between deliveries, the keys disagree. The experiment uses separate Node processes and real SIGKILL failures. It never calls a commerce API.
+
+Select **Reservation replay** after connecting. This deterministic check needs no model.
 
 1. Pick the old and new commits. Branches are pinned at connection time. You can choose a recent commit, paste a full SHA, or refresh the branch list.
 2. Select **Read files** and enter a repository-relative key file for each side. Compare one file at two commits, or point to separate implementations in the same commit.
@@ -20,7 +41,7 @@ To try a live GitHub read, use **Try with SauravMukherjee44/CrashLab**. Compare 
 
 ### How to describe your keys
 
-CrashLab checks reservation keys for duplicate and missing inventory reservations. GitHub files are treated as data. CrashLab never checks out the repo, runs install scripts, imports remote code or sends it to a model. The test worker simulates the selected key formats in fresh local SQLite databases. Application behavior outside this contract needs separate testing.
+CrashLab checks reservation keys for duplicate and missing inventory reservations. GitHub files are treated as data. Reservation replay never checks out the repo, runs install scripts, imports remote code or sends it to a model. The test worker simulates the selected key formats in fresh local SQLite databases. Application behavior outside this contract needs separate testing.
 
 For any language, commit a `crashlab.json` representing the key formats in your actual implementation. For example, to test an order ID against a tenant-prefixed key, use this file at the same commit on both sides.
 
@@ -43,7 +64,7 @@ The browser keeps repository metadata and the latest check in session storage fo
 
 ## Read the release report
 
-Run `npm ci` and `npm start` with Node.js 22.18+ and open http://127.0.0.1:4173. The **Release report** opens with an order that reserved twice as much stock as requested. Select **Original code** or **Tirion’s proposed fix**, then pick a result in the grid. Each row changes when the order is interrupted and each column changes which version retries it. **How it works** explains the experiment.
+Run `npm ci` and `npm start` with Node.js 22.18+ and open the [sample report](http://127.0.0.1:4173/#inspector). The **Release report** opens with an order that reserved twice as much stock as requested. Select **Original code** or **Tirion’s proposed fix**, then pick a result in the grid. Each row changes when the order is interrupted and each column changes which version retries it. **How it works** explains the experiment.
 
 Open **Developer evidence** for the order ledger, minimal reproduction, patch diff and raw JSON. **Replay 12 tests** reruns the original code with fresh SQLite databases. The recorded report stays separate from the [Live Console](http://127.0.0.1:4173/#live). No model or account is needed for the browser demo.
 

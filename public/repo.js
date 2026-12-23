@@ -1,3 +1,4 @@
+import { mountAnalysis } from './analysis.js';
 const id = (name) => document.getElementById(name);
 const sides = ['baseline', 'candidate'];
 const storage = 'crashlab:github:1';
@@ -49,7 +50,7 @@ async function request(action, input, progress) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-CrashLab': 'repository' },
       body: JSON.stringify(input),
-      signal: AbortSignal.timeout(60000),
+      signal: AbortSignal.timeout(action === 'generate' ? 145000 : 60000),
     });
     const result = await response.json();
     if (!response.ok) {
@@ -175,6 +176,7 @@ function updateView() {
     project.branch +
     ' · ' +
     project.commits[0].sha.slice(0, 8);
+  mountAnalysis(project, request, message);
   if (report) renderReport();
   else configure();
 }
@@ -313,7 +315,7 @@ async function refreshRefs() {
   save();
   updateView();
   configure();
-  if (report)
+  if (report && !id('reservation-tool').hidden)
     message(
       'Branch list refreshed. Your previous revisions are still selected. Pick the new branch tip to compare it.',
     );
@@ -329,6 +331,11 @@ id('disconnect').addEventListener('click', () => {
   project = null;
   report = null;
   save();
+  try {
+    sessionStorage.removeItem('crashlab:suite');
+  } catch {
+    /* Memory-only tab. */
+  }
   location.reload();
 });
 for (const button of modes) button.addEventListener('click', () => changeMode(button.dataset.keyMode));

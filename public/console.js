@@ -281,16 +281,16 @@ function receive(packet) {
 }
 function route() {
   const live = location.hash === '#live';
-  const repository = location.hash === '#repo';
+  const repository = !location.hash || location.hash === '#repo';
   el('repository').hidden = !repository;
-  el('repo-link').setAttribute('aria-current',repository ? 'page' : 'false');
+  el('repo-link').setAttribute('aria-current', repository ? 'page' : 'false');
   el('inspector').hidden = live || repository;
   el('console').hidden = !live;
   el('inspect-link').setAttribute('aria-current', live || repository ? 'false' : 'page');
   el('live-link').setAttribute('aria-current', live ? 'page' : 'false');
   const title = live ? 'Live Console' : 'Sample report';
   document.title = 'CrashLab • ' + (repository ? 'GitHub repository' : title);
-  globalThis.scrollTo(0,0);
+  globalThis.scrollTo(0, 0);
   if (!live) {
     el('live-link').classList.remove('online');
     source?.close();
