@@ -215,29 +215,28 @@ export function serveLive(_req, res) {
   res.once('close', cleanup);
   res.once('error', cleanup);
   const resume = () => {
-    if (!closed) poll();
-  };
-  async function poll() {
-    try {
-      const { data, signature } = await readSnapshot(cache);
-      if (closed) return;
-      const changed = signature !== previous;
-      if (changed || Date.now() - lastSent >= 5000) {
-        if (!changed) delete data.events;
-        // Never queue another snapshot while a large one is draining.
-        if (res.writableNeedDrain) {
-          res.once('drain', resume);
-          return;
-        }
-        res.write(`data: ${JSON.stringify(data)}\n\n`);
-        previous = signature;
-        lastSent = Date.now();
-      }
-    } catch {
+    if (closed) return;
+    poll().catch(() => {
       cleanup();
       res.destroy();
+    });
+  };
+  async function poll() {
+    const { data, signature } = await readSnapshot(cache);
+    if (closed) return;
+    const changed = signature !== previous;
+    if (changed || Date.now() - lastSent >= 5000) {
+      if (!changed) delete data.events;
+      // Never queue another snapshot while a large one is draining.
+      if (res.writableNeedDrain) {
+        res.once('drain', resume);
+        return;
+      }
+      res.write(`data: ${JSON.stringify(data)}\n\n`);
+      previous = signature;
+      lastSent = Date.now();
     }
-    if (!closed) timer = setTimeout(poll, 1000);
+    if (!closed) timer = setTimeout(resume, 1000);
   }
-  poll();
+  resume();
 }

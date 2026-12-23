@@ -358,6 +358,9 @@ document.addEventListener('keydown', (event) => {
     el('query').focus();
   }
 });
+globalThis.addEventListener('resize', () => {
+  if (current.follow && !el('console').hidden) follow(true);
+});
 globalThis.addEventListener('hashchange', route);
 setInterval(tick, 1000);
 route();
