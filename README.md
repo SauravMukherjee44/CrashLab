@@ -1,85 +1,322 @@
-# CrashLab
+<p align="center">
+  <img src="docs/assets/crashlab-banner.png" alt="CrashLab — crash testing for GitHub repositories. Generate, reproduce, repair and verify." width="100%">
+</p>
 
-[![Quality gate](https://sonarcloud.io/api/project_badges/measure?project=SauravMukherjee44_CrashLab&metric=alert_status)](https://sonarcloud.io/project/overview?id=SauravMukherjee44_CrashLab)
+<h1 align="center">CrashLab</h1>
 
-**Turn a GitHub revision into recovery tests and run them in a disposable container.**
+<p align="center"><strong>Find out what breaks when your code is interrupted, and verify the recovery before you ship.</strong></p>
 
-CrashLab reads a pinned commit, maps the code with Tirion and generates a focused set of local interruption tests. A scenario links to the relevant line on GitHub. After a run, compare the proposed recovery behavior with the observed test result, assertion diff and trace.
+<p align="center">
+  <a href="https://sonarcloud.io/project/overview?id=SauravMukherjee44_CrashLab"><img src="https://sonarcloud.io/api/project_badges/measure?project=SauravMukherjee44_CrashLab&amp;metric=alert_status" alt="SonarQube quality gate"></a>
+  <img src="https://img.shields.io/badge/Node.js-22.18%2B-43853d?logo=nodedotjs&amp;logoColor=white" alt="Node.js 22.18+">
+  <img src="https://img.shields.io/badge/Sandbox-Docker-2496ED?logo=docker&amp;logoColor=white" alt="Docker sandbox">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-ff793e" alt="MIT license"></a>
+</p>
 
-## Get started
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#test-your-own-repository">Test your repo</a> ·
+  <a href="#research-and-benchmarks">Benchmarks</a> ·
+  <a href="#night-shift-agents">Night Shift</a> ·
+  <a href="#troubleshooting">Troubleshooting</a>
+</p>
 
-1. Use Node.js 22.18+ and npm on macOS or Linux. Install [Tirion](https://www.tirioncode.com/reference/getting-started/install/) with a model configured for headless ask mode. Set `CRASHLAB_TIRION` to the absolute executable path if needed.
-2. Run `npm ci`. For test execution, start a local Docker engine with a Unix socket and run `npm run sandbox:setup` once to pull the pinned Node and Python images. Analysis and export work without Docker.
-3. Run `npm start`. Open [CrashLab](http://127.0.0.1:4173/), paste a GitHub URL or `owner/repo` into the home page and click **Connect**. Choose a revision in the workspace. Public repositories need no GitHub login.
-4. Choose **Whole repository** for a broad review or **Selected files** to focus on one workflow. **Generate crash tests** sends filtered code to your configured model. Inspect the file counts, batch summaries, scenarios, imports and assertions.
-5. Choose **Run in sandbox** to execute a supported suite. Open **Runner output** for diagnostics. Download the test file or export the report JSON. Reruns create a fresh container each time. If a session expires or the server restarts, generate a new suite.
+## Why CrashLab?
 
-For a concrete example, try CrashLab itself. Its event reader should ignore a partial final log line until the newline arrives and preserve later valid events after a damaged line. Select `live.mjs` and `live.test.mjs` to focus on this behavior.
+A unit test can pass on both sides of a release while the operation still breaks during a deployment. Imagine an order worker that commits a stock reservation, crashes before acknowledging the message, and gets redeployed. The new worker retries the same order with a different reservation key. Suddenly, one purchase reserves stock twice.
 
-## Explore before connecting
+CrashLab helps developers examine these failure paths before production. It reads a pinned GitHub revision, uses Tirion to identify relevant interruption and recovery scenarios, generates executable tests, and runs supported suites in a disposable Docker sandbox. When a test fails, a developer can request a repair, review a before-and-after comparison, and open a draft pull request for a verified change.
 
-Home automatically cycles through duplicate delivery, API timeout, worker crash and interrupted log write simulations. Each highlights the affected service and compares the original behavior with a modeled recovery. Select any scenario, step through with the arrows or pause playback. Reduced-motion preferences start the simulation paused. These examples run in the browser using sample data without GitHub, model or Docker requests.
+Built for the [WeMakeDevs Night Shift hackathon](https://www.wemakedevs.org/hackathons/nightshift) with Tirion by Sonar and Future AGI's Omega.
 
-The [sample report](http://127.0.0.1:4173/#inspector) shows recorded inventory experiments. **Play all 12** walks the selected version through every timing and version pair. **Run 12 tests** runs the original worker again on the local server. The [Live Console](http://127.0.0.1:4173/#live) follows a separate Night Shift run.
+## Features
 
-## Research & benchmarks
+| Feature | What a developer gets |
+| --- | --- |
+| **GitHub repository analysis** | Connect a public repository by URL, select a commit and inspect eligible source files across the repo or a focused selection. |
+| **Tirion-generated crash tests** | Recovery scenarios grounded in source line references, with test code, expected behavior and explicit assumptions. |
+| **Docker sandbox** | Run supported JavaScript/TypeScript and Python suites in fresh, offline containers. Inspect failing assertions, runner output and trace details. |
+| **Fix and retest** | Request a focused implementation patch, replay the identical test file and compare the results and test hashes. |
+| **GitHub draft PR** | Review and optionally publish the verified implementation change to a new branch. Download the patch for a manual workflow. |
+| **Release and rollback replay** | Compare before-write, after-commit and duplicate-delivery scenarios across old and new workers with a SQLite ledger. |
+| **Interactive simulations** | Explore duplicate deliveries, dependency timeouts, worker crashes and interrupted event logs from the Home page. |
+| **Research and benchmarks** | Explore reproducible local experiments on open-source packages plus CrashLab's controlled recovery studies. |
+| **Night Shift Live Console** | Follow Omega agent activity, rounds, timestamps, progress, fallback events and checkpoint recovery. Export filtered JSONL logs. |
 
-Open the [interactive measurements](http://127.0.0.1:4173/#research) to compare file contents after an interrupted update and its retry, inspect Python retry outcomes, and review two controlled CrashLab studies. The [research notebook](benchmarks/README.md) includes versions, methods, limitations, linked research and reproduction commands. [Download the recorded JSON](public/benchmarks.json). Each figure is a local observation. The animated home page and repeated Night Shift rounds do not contribute to benchmark counts.
+## Quick start
 
-## Repair a failing assertion
+### 1. Install the app
 
-Start with a complete sandbox run that has at least one assertion failure. Choose **Fix & retest** to send Tirion filtered source around the cited failures, a test excerpt, recovery expectations and bounded assertion details. This is a separate model request. Private code requires an extra confirmation. Sensitive data filters are heuristic. Use only repositories whose code and diagnostics you may share.
+Requirements for the sample UI and deterministic checks are **macOS or Linux**, Git, npm and [Node.js 22.18 or later](https://nodejs.org/en/download). A recent version of Node 24 is recommended. Use [Tirion](https://www.tirioncode.com/reference/getting-started/install/) for AI generation and a [local Docker engine](https://docs.docker.com/get-started/get-docker/) for sandbox execution.
 
-CrashLab accepts one localized replacement in one implementation file cited by a failed check. The edit must refer to consecutive, visible lines in the supplied context. It cannot directly edit the generated tests, manifests, unrelated paths or runner configuration. Tirion may decline a repair if the expectation looks wrong. A skipped check, missing dependency or incomplete run needs investigation first.
+```bash
+git clone https://github.com/SauravMukherjee44/CrashLab.git
+cd CrashLab
+node --version
+npm ci
+npm start
+```
 
-The server reuses the original in-memory snapshot, changes just the proposed file in a copy and runs the same test bytes with the same runner in a fresh container. The report shows per-check outcomes, file diff, both logs and test SHA-256 values. If a check still fails, inspect the trace or retry from the original failure. Passing checks only demonstrate the tested behaviors. Review the change for unintended effects and run normal CI.
+Open **[http://127.0.0.1:4173/](http://127.0.0.1:4173/)** and leave the server terminal running. CrashLab runs locally. The sample UI requires no GitHub login, model account or Docker engine.
 
-To try it, connect `SauravMukherjee44/CrashLab` and click **Try repair demo**. CrashLab removes the newline guard from an isolated copy of the event reader at commit `8d4d36f` and runs a previously generated two-test suite. Click **Fix & retest** to request a live patch. The comparison and draft preview are real. This simulated regression is excluded from publishing.
+### 2. Explore the product
 
-## Open a draft pull request
+| Page | Try this |
+| --- | --- |
+| [Home](http://127.0.0.1:4173/#home) | Watch the four failure simulations. Pause, switch scenarios or move through the timeline. |
+| [Sample report](http://127.0.0.1:4173/#inspector) | Compare the original worker with Tirion's proposed fix. **Play all 12** animates the full matrix. **Run 12 tests** executes the original matrix locally. |
+| [Research & benchmarks](http://127.0.0.1:4173/#research) | Inspect measured outcomes, switch between crash and retry results, and download the measurement data. |
+| [Live Console](http://127.0.0.1:4173/#live) | Explore recorded events. Point the server at a running Night Shift directory to follow live activity. |
+| [Connect repo](http://127.0.0.1:4173/#repo) | Analyze your own GitHub repository, generate tests and review recovery evidence. |
 
-A real repair becomes eligible when all original checks pass. **Review GitHub pull request** shows the repository, source and target branches, proposed title, body and verification evidence.
+### 3. Enable AI test generation
 
-- Without write access, download the unified patch. The review panel shows how to apply it in a clean checkout, inspect the change, push a new branch and open GitHub's comparison page.
-- For in-app publishing, set `CRASHLAB_PR_REPO` to one exact `owner/repo` and provide `CRASHLAB_PR_TOKEN` through the server environment before starting CrashLab. Use a fine-grained token restricted to that repository with Contents and Pull requests read/write access. Keep the optional read-only GitHub credential separate. Neither write credential nor repository tokens are passed to Tirion, Docker or the browser.
-- Analyze the current tip of the default branch. Review the diff and proposed PR text, tick the review box, then click **Create draft PR**. A new branch and PR can trigger repository workflows. Only the tested implementation file is committed. The PR body includes the repair explanation, commit, test outcomes and test hash. Check it for private information before publishing.
-- The server validates the ticket, latest verification, repository scope, tested commit and original GitHub blob. It builds a commit on the tested parent, creates a new branch and requests a [draft PR](https://docs.github.com/en/rest/pulls/pulls#create-a-pull-request). It never pushes to the default branch, merges or force-pushes. If the branch advances, refresh and retest. If GitHub creates the branch but rejects the PR, inspect that branch and any existing PR before retrying.
+Install Tirion using its [official installation guide](https://www.tirioncode.com/reference/getting-started/install/). Run its first-time setup and select a supported provider/model using the [Tirion quickstart](https://www.tirioncode.com/reference/getting-started/quickstart/). Verify that the CLI can return a response in headless mode.
 
-## What gets analyzed
+```bash
+tirion --version
+tirion --in-process --mode ask --no-subagents --prompt "Reply with ready."
+```
 
-- Repository mode downloads a GitHub archive for the selected SHA, reads regular files in memory and skips links, unsupported formats, binary files, common sensitive paths, vendor directories and build artifacts. Recognized formats include JavaScript, TypeScript, Python, Go, Java, Rust, Ruby, PHP, Swift and C#. Each eligible file can be up to 512 KiB. Archive limits are 16 MiB compressed, 64 MiB expanded, 50,000 entries and 8 MiB eligible text.
-- Every eligible nonblank line up to 420 characters passes through a sensitive-pattern filter. Filtered lines retain their original numbers. One batch goes directly to test generation. For larger revisions Tirion maps each batch, then synthesizes a suite using the summaries, cited source windows and manifest context. The budget is eight batches of about 125,000 serialized characters each plus synthesis. Oversized reviews stop with a scope error. A review does not imply branch coverage or exhaustive understanding.
-- Selected mode reads up to 25 specific paths through GitHub's contents API. Each excerpt includes up to 180 lines and 6,500 implementation characters or 2,800 supporting characters. Large trees may require manual path entry.
-- The local CLI runs in a temporary directory with tools and subagents disabled. No GitHub credentials are forwarded to Tirion. Model calls may consume quota. The provider may retain request data. Filtering can miss secrets. Only share authorized code. Private repositories require extra confirmation. Connecting alone sends no code to Tirion.
+If the CLI is outside the supported install paths (`~/.local/bin`, `/opt/homebrew/bin`, `/usr/local/bin`), set its absolute executable path before starting the server.
 
-## Sandbox and evidence
+```bash
+export CRASHLAB_TIRION="$(command -v tirion)"
+```
 
-- The server holds up to eight runnable suites and their in-memory snapshots for up to 30 minutes. The execution request must match a server-issued ticket, repository and revision. The client cannot choose a command or supply replacement code. The runner downloads the same revision and sends eligible original files and the generated suite via standard input. In selected mode this still includes eligible files outside the model selection so imports can resolve.
-- The [Docker runner](https://docs.docker.com/reference/cli/docker/container/run/) uses a pinned local image, non-root user, no network, no host mounts, a read-only root, a 32 MiB temporary workspace, dropped capabilities and no new privileges. It limits execution to 20 seconds, 256 MiB memory, one CPU, 48 processes and 128 KiB per output stream. There is no host execution fallback.
-- Node 24 runs `node:test`. Python 3.13 runs `unittest`. Both use built-in libraries without dependency installation. Missing packages, unsupported build steps, timeouts and skipped checks may leave a run incomplete. Other frameworks are available for download and manual review. Verify the generated assumptions before treating any assertion failure as an application bug.
-- Containers share the engine's kernel. Use a dedicated, patched local engine and review code before executing. Repository code can affect its own output. Treat results as diagnostics. Inspect logs for sensitive values before sharing. Disconnect clears this tab's saved project and report. No new Night Shift is scheduled.
+Use a trusted executable with no group/other write permission. Live model calls require a configured provider and may consume quota. Restart the web server after setting environment variables.
 
-Run `npm test` for offline checks and `CRASHLAB_DOCKER_TESTS=1 npm test` to include both container runners.
+### 4. Enable isolated test execution
 
-## Optional reservation replay
+Open Docker Desktop or start a local Docker Engine. Use a context with a Unix socket. From the CrashLab repository root, run:
 
-Can we deploy or roll back while a job is in flight? This adapter checks that every order reserves its requested quantity once and that a second valid purchase still succeeds. It measures SQLite rows after each experiment.
+```bash
+docker info
+npm run sandbox:setup
+```
 
-The local sample uses globally unique order IDs and synthetic inventory. A candidate refactor changes the reservation key from the order ID to a tenant-prefixed ID. Each version recognizes its own retries. When the worker changes between deliveries, the keys disagree. The experiment uses separate Node processes and real SIGKILL failures. It never calls a commerce API.
+This pulls pinned Node 24 and Python 3.13 runner images. Return to the UI at port 4173. Generated suites using `node:test` or Python `unittest` can now run in the sandbox.
 
-Select **Reservation replay** after connecting. This deterministic check needs no model.
+## Test your own repository
 
-1. Pick the old and new commits. Branches are pinned at connection time. You can choose a recent commit, paste a full SHA, or refresh the branch list.
-2. Select **Read files** and enter a repository-relative key file for each side. Compare one file at two commits, or point to separate implementations in the same commit.
-3. Select **Run 12 tests**. Choose any result to see the SQLite rows for both synthetic orders. **Change versions** starts another comparison. **Run again** uses the same pinned revisions. **Export JSON** saves the report, including the selected SHA values, key formats and measured cases.
+1. Click **Connect repo** and paste a public GitHub URL, or enter `owner/repo`. A public repository works without a GitHub token.
+2. Choose a branch, recent commit or full commit SHA. CrashLab pins that revision so test generation, execution and repair refer to the same code.
+3. Choose **Whole repository** to map all eligible source files, or **Selected files** to focus on a particular workflow. Review the eligible files and their scope.
+4. Click **Generate crash tests**. Tirion maps the code, identifies failure boundaries and produces tests tied to source references. Review the proposed assertions and imports.
+5. Click **Run in sandbox**. A fresh container executes the supported suite. Inspect the per-test results, duration, runner output and error details.
+6. Download the generated test file or **Export report JSON**. To investigate a failing complete run, proceed to repair and retest.
 
-To try a live GitHub read, use **Try with SauravMukherjee44/CrashLab**. Compare `baseline.mjs` and `candidate.mjs` to see four failures. Compare `baseline.mjs` with itself for a passing control. The sample report is a separate recorded view.
+**Try a concrete example.** Connect `SauravMukherjee44/CrashLab`, select `live.mjs` and `live.test.mjs`, and generate checks for partial event writes. The log reader should wait for a complete final line and preserve later valid events after a damaged line.
 
-### How to describe your keys
+### What kinds of failures can it explore?
 
-CrashLab checks reservation keys for duplicate and missing inventory reservations. GitHub files are treated as data. Reservation replay never checks out the repo, runs install scripts, imports remote code or sends it to a model. The test worker simulates the selected key formats in fresh local SQLite databases. Application behavior outside this contract needs separate testing.
+CrashLab can identify recovery risks around interrupted writes, repeated messages, transient exceptions, retry limits, cancellation, checkpoints and version changes. Tirion chooses scenarios based on the available code. Check the test assumptions before treating a failure as a confirmed defect.
 
-For any language, commit a `crashlab.json` representing the key formats in your actual implementation. For example, to test an order ID against a tenant-prefixed key, use this file at the same commit on both sides.
+### Languages and repository scope
+
+Source analysis recognizes JavaScript, TypeScript, Python, Go, Java, Rust, Ruby, PHP, Swift and C#. The built-in execution runners currently support standard-library Node `node:test` and Python `unittest`. For other languages and frameworks, download the generated tests for manual integration.
+
+Whole-repository mode downloads the pinned archive, filters out links, unsupported/binary files, common sensitive paths, vendor folders and build output, then maps eligible lines in bounded batches. Selected mode supports up to 25 paths. Oversized repositories need a smaller scope.
+
+<details>
+<summary>Analysis limits and source handling</summary>
+
+- Each eligible file is at most 512 KiB. Archives are bounded to 16 MiB compressed, 64 MiB expanded, 50,000 entries and 8 MiB eligible text.
+- Eligible nonblank lines up to 420 characters pass through a sensitive-pattern filter while retaining original line numbers. Larger revisions use up to eight batches of roughly 125,000 serialized characters plus synthesis. A scope error is returned when the budget is exceeded.
+- Selected excerpts include up to 180 lines and 6,500 implementation characters or 2,800 supporting characters.
+- Tirion runs in a temporary directory with tools and subagents disabled for generation. The provider can retain request data, and filters can miss secrets. Connect and analyze only code you are permitted to share. Private source requires explicit confirmation.
+- Repository analysis is bounded and does not establish exhaustive path or branch coverage.
+
+</details>
+
+## Fix, retest and open a PR
+
+### Repair a failing test
+
+1. Start from a complete sandbox run with at least one failed assertion.
+2. Choose **Fix & retest**. CrashLab sends Tirion filtered source around the failure, test excerpts, recovery expectations and bounded assertion details.
+3. Review the proposed localized edit and compare original and repaired outcomes. CrashLab repeats the original test bytes against a patched copy of the same snapshot, in a fresh container.
+4. Inspect the unified diff, runner logs and test file SHA-256 values. If failures remain, examine the trace or request another attempt.
+
+A repair is limited to one localized replacement in an implementation file cited by a failed check. It cannot directly edit the generated tests, manifests, unrelated paths or runner configuration. Tirion may decline a repair when the test expectation appears incorrect. Missing dependencies, skipped checks and incomplete runs require investigation.
+
+**Built-in repair demo.** Connect CrashLab and choose **Try repair demo**. It introduces a partial-log regression in an isolated copy of commit `8d4d36f`, runs a two-check suite, then lets Tirion propose and verify a live repair. The demonstration cannot publish its simulated regression to GitHub.
+
+### Publish a reviewed change
+
+Once all original checks pass, expand **Review GitHub pull request**.
+
+- **Download patch** to apply the verified change in your own clean checkout and open a branch/PR manually.
+- **Create draft PR** from the workspace after enabling the repository-scoped write credential. Review the diff, base/head branches, title, body and verification evidence, then confirm the review checkbox.
+
+For the in-app option, use a [fine-grained GitHub token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) restricted to a single repository, with Contents and Pull requests read/write access. Configure `CRASHLAB_PR_REPO` and `CRASHLAB_PR_TOKEN` before starting CrashLab. Use the current tip of the default branch.
+
+The server validates the verification ticket, scope, tested commit and original GitHub blob. It creates a commit containing only the tested implementation file, on a new branch, and opens a draft PR. It never force-pushes or merges. If the base branch advances, refresh and retest. A partially published branch may require manual review before retrying. Run your normal CI and check SonarQube before merging.
+
+## Configuration and private repositories
+
+The app uses environment variables. The default public-repository sample setup needs none of them.
+
+| Variable | Purpose |
+| --- | --- |
+| `CRASHLAB_TIRION` | Absolute executable path when Tirion is installed outside the default locations |
+| `CRASHLAB_GITHUB_REPO` | Exact `owner/repo` authorized for private read access |
+| `CRASHLAB_GITHUB_TOKEN` | Fine-grained, read-only Contents token for that repository |
+| `CRASHLAB_PR_REPO` | Exact `owner/repo` authorized for draft PR publishing |
+| `CRASHLAB_PR_TOKEN` | Separate Contents and Pull requests read/write token for that repository |
+| `CRASHLAB_LIVE_DIR` | Absolute path to a Night Shift run directory for the Live Console |
+| `CRASHLAB_MODEL=offline` | Deterministic role responses for the CLI replay workflow |
+| `CRASHLAB_PUBLIC_LOG=1` | Write a filtered timestamped CLI log to `runs/` |
+| `CRASHLAB_DOCKER_TESTS=1` | Include Docker integration tests when running `npm test` |
+
+For example, in Bash, enter the token through a hidden input prompt and export it for the server session.
+
+```bash
+export CRASHLAB_GITHUB_REPO="your-org/private-repo"
+read -r -s -p "GitHub read-only token: " CRASHLAB_GITHUB_TOKEN
+echo
+export CRASHLAB_GITHUB_TOKEN
+npm start
+```
+
+For publishing, use the corresponding PR variables and a separate token. Credentials stay in the local server environment and are scoped to the configured repository. Do not paste tokens into the browser, commit them to Git or reuse your write token for model requests. Disconnect clears the tab's saved metadata and report. Unset server credentials and restart the web server to remove private access.
+
+## Research and benchmarks
+
+Numbers below are measured observations from recorded local runs. The two package experiments use published open-source releases. The controlled studies use the CrashLab sample workload and a deliberately introduced regression.
+
+| Experiment | Result | Evidence |
+| --- | --- | --- |
+| Interrupted configuration save | Direct write retained **0 B**, atomic replacement retained **16,384 B** | `write-file-atomic@5.0.1`, one SIGKILL at the open-file boundary per strategy |
+| Python retry and cancellation | **4/4** checks passed | `backoff@2.2.1`, controlled failures and mocked waits |
+| SQLite cross-version retry | **8/12 → 12/12** checks passed with the proposed stable key | Recorded 12-case release matrix |
+| Recovery trace reduction | **10 → 2** deliveries in 19 replays | Minimal reproduction in the SQLite study |
+| Tirion-assisted event reader repair | **1/2 → 2/2** checks passed | Same generated test hash, fresh Docker containers |
+
+These small experiments measure behavior under selected conditions. See the [research notebook](benchmarks/README.md) for methods, versions, related research, reproduction commands and limitations. The [recorded measurements](public/benchmarks.json) and [sample ledger](public/evidence.json) are available as JSON. Repeated Night Shift rounds and the animated scenarios are excluded from benchmark counts.
+
+## How CrashLab works
+
+```mermaid
+flowchart TD
+    A[GitHub pinned revision] --> B[Filtered source and context]
+    B --> C[Tirion generates scenarios and tests]
+    C --> D[Docker sandbox]
+    D --> E{All checks pass?}
+    E -->|Yes| F[Review evidence and export]
+    E -->|Failed assertion| G[Tirion proposes focused patch]
+    G --> H[Fresh sandbox, identical tests]
+    H --> I{All original checks pass?}
+    I -->|Yes| J[Developer reviews draft PR]
+    I -->|No| K[Inspect results or retry]
+    J --> L[GitHub draft PR and project CI]
+```
+
+The local Node server manages GitHub access, snapshots, Tirion calls, runner tickets and PR review. The web UI presents the scenarios, evidence and live event stream. The autonomous Night Shift workflow is a separate CLI that uses Omega's durable checkpoints and deterministic SQLite measurements.
+
+<details>
+<summary>Sandbox design and limitations</summary>
+
+- The server retains up to eight runnable suites and associated snapshots for 30 minutes. An execution request needs a server-issued ticket matching the repository and revision. It cannot choose an arbitrary command or upload arbitrary replacement code.
+- Images are pinned. Docker runs with a non-root user, no network, no host mounts, read-only root, dropped capabilities, no new privileges and a 32 MiB temporary workspace. Each run is limited to 20 seconds, 256 MiB of RAM, one CPU, 48 processes and 128 KiB per output stream. There is no host execution fallback.
+- Eligible original files, including relevant files outside a selected model scope, are provided via standard input so imports can resolve.
+- The runners use standard libraries without dependency installation. Dependency-heavy suites or unsupported frameworks must be integrated manually. Timeouts and skipped checks can mark a run incomplete.
+- Containers share the engine's kernel. Use a dedicated and updated local engine and review code before executing. Repository code can affect its own output, so treat results as diagnostics and review logs before sharing.
+- The HTTP service is intentionally bound to loopback. Use a trusted single-user machine. Other processes on that machine can access the local service.
+</details>
+
+## Night Shift agents
+
+CrashLab's autonomous job repeatedly exercises a developer's release and rollback recovery checks. Omega coordinates two roles and persists workflow checkpoints between steps.
+
+| Role | Responsibility |
+| --- | --- |
+| **Explorer** | Uses Tirion to prioritize a failure boundary for the round's seed. |
+| **Verification tools** | Run all 12 cases in fresh SQLite databases, terminate child workers at real failure points, and audit both legitimate purchases. |
+| **Repair step** | Requests a Tirion proposal once per campaign, applies a narrowly recognized stable order-ID replacement from a trusted template, and verifies the proposed behavior separately. |
+| **Auditor** | Uses Tirion to interpret measured outcomes, regressions and release risks. The recorded ledger determines the result. |
+
+Three delivery timings (before write, after commit before acknowledgement and acknowledged duplicate delivery) are combined with four worker directions (old → old, old → new, new → old and new → new). Model failures are logged as fallbacks. No automatic merge occurs.
+
+### Run one round first
+
+From the repository root, with Tirion configured:
+
+```bash
+node shift.mjs --dir .crashlab/my-review --rounds 1 --interval 0
+```
+
+To verify the deterministic worker without a model account, use a fresh run directory.
+
+```bash
+CRASHLAB_MODEL=offline node shift.mjs --dir .crashlab/offline-review --rounds 1 --interval 0
+```
+
+Offline mode exercises the same worker and ledger with deterministic role responses and skips model-generated proposals. The default CLI invocation runs one immediate round.
+
+### Reproduce an interruption safely
+
+For a separate recovery demonstration, launch a fresh short run and interrupt its coordinator while it is active. Repeat the identical command, including the directory, seed, candidate and schedule.
+
+```bash
+node shift.mjs --dir .crashlab/recovery-demo --rounds 1 --interval 0
+# Interrupt this demo run (Ctrl+C), then repeat the command.
+node shift.mjs --dir .crashlab/recovery-demo --rounds 1 --interval 0
+```
+
+Omega saves its progress with atomic file replacement. A partially completed tool step may re-enter, and a finished case uses its persisted result file. An unfinished case can start fresh, completed rounds are skipped, and interruption during the one-time repair request may leave a pending proposal for review. Keep the exact original input modules for a resumed run.
+
+### Run for six hours
+
+With a configured live model, select a new directory. Keep the machine awake and provide connectivity for provider requests.
+
+```bash
+CRASHLAB_PUBLIC_LOG=1 node shift.mjs --dir .crashlab/night --rounds 73 --interval 300
+```
+
+This schedules 73 rounds at five-minute intervals, with rounds 1 and 73 starting six hours apart. It uses a different seed each round and logs model responses or fallbacks. Allow the final round to finish before verifying the log's actual start/end timestamps. Never combine independent runs.
+
+In a second terminal, start the web server with the same directory.
+
+```bash
+CRASHLAB_LIVE_DIR="$PWD/.crashlab/night" npm start
+```
+
+Open the [Live Console](http://127.0.0.1:4173/#live) to see recorded rounds, the six-hour countdown, progress, failures and role activity. Press `/` to search, toggle **Failures**, select a row to inspect JSON, or click the time heading to switch IST/UTC. **Export JSONL** writes the filtered event records. Opening the console has no effect on the worker.
+
+### Inspect and publish genuine run evidence
+
+- `runs/<run-id>.jsonl` contains filtered UTC timestamped events when public logging is enabled. The [runs directory](runs/) includes an earlier completed sample round. The full 23 December 2026 unattended run began from commit [415d050](https://github.com/SauravMukherjee44/CrashLab/commit/415d050) and is independently recorded. The six-hour log can be published after the final round and actual duration have been verified.
+- `.crashlab/night/shift.json` stores the run configuration and start time. The run directory holds `checkpoint.json`, `done.json`, `evidence.json`, `repair.json` and `repair-verification/evidence.json` for review under `runs/<run-id>/round-001/` and subsequent rounds.
+- Only explicitly reviewed, filtered logs should enter source control. Keep raw model output, prompts, credentials, model session exports and local databases private.
+
+For the deterministic replay and reducer, use the seed/round from an existing run. The CLI round index is zero-based.
+
+```bash
+node replay.mjs --seed 20261223 --round 0 --candidate ./candidate.mjs
+```
+
+To generate a standalone HTML report from a completed round with recorded repair verification, or reduce a failing trace, replace `ROUND_DIR` with the actual round directory.
+
+```bash
+node report.mjs ROUND_DIR .crashlab/morning-report.html
+node reduce.mjs < ROUND_DIR/afterCommit-baseline-candidate/result.json
+```
+
+## Reservation replay for deploy and rollback checks
+
+The optional **Reservation replay** adapter tests whether both versions recognize the same order on retry. It runs a synthetic inventory workload in SQLite using keys provided by your selected GitHub files. It does not import remote modules or call live commerce services.
+
+1. Connect a repo and select **Reservation replay**.
+2. Choose the previous and candidate revisions, then enter the repository-relative key files with **Read files**.
+3. Click **Run 12 tests** to see the effect of every timing and version pair. Compare the ledger and export the pinned SHA values and measured cases.
+
+Try CrashLab's `baseline.mjs` and `candidate.mjs` for four failures. Compare the baseline with itself for a passing control.
+
+<details>
+<summary>Describe the reservation key for your own implementation</summary>
+
+Commit a `crashlab.json` describing both versions:
 
 ```json
 {
@@ -88,89 +325,70 @@ For any language, commit a `crashlab.json` representing the key formats in your 
 }
 ```
 
-Alternatively, keep `{"reservationKey":"{orderId}"}` in one file and change it with each revision. Pick each SHA explicitly. Rules support `{tenant}`, `{orderId}`, `{quantity}`, letters, digits, and `_ : / . -` without spaces. Limit the format to 120 characters. Use synthetic identifiers and no secrets.
+Or use `{"reservationKey":"{orderId}"}` at each revision. Supported placeholders are `{tenant}`, `{orderId}` and `{quantity}`, plus letters, digits and `_ : / . -` without spaces. The maximum format length is 120 characters.
 
-The reader also recognizes a standalone named export in a JS, MJS or TS file. It accepts a destructured arrow function returning one string field or a simple template literal, as in [baseline.mjs](./baseline.mjs) and [candidate.mjs](./candidate.mjs). No imports, helper calls or extra statements. Files are limited to 16 KB. For unsupported code, **Enter keys** models formats you supply. The report labels this as manual input. Only the commit identities are checked against GitHub in that mode.
+The reader also supports a simple standalone named destructured arrow function in JS/MJS/TS returning a string field or template literal (see [baseline.mjs](baseline.mjs) and [candidate.mjs](candidate.mjs)). It allows files up to 16 KB with no imports, helper calls or extra statements. Use **Enter keys** for other code. Manual mode verifies commit identities and labels the input as manual.
 
-### Private access and storage
+For the trusted local CLI adapter, pass `--candidate ./my-version.mjs` exporting a synchronous `reservationKey({ tenant, orderId, quantity })` that returns a string. Local candidate modules execute as the user. The sample assumes globally unique order IDs, and tenant-local IDs would require a different migration.
+</details>
 
-The local server supports one optional private repository. Set `CRASHLAB_GITHUB_REPO` to the exact `owner/repo` and supply `CRASHLAB_GITHUB_TOKEN` through the server environment before starting it. Use a fine-grained token restricted to that repository with [read-only Contents permission](https://docs.github.com/en/rest/repos/contents#get-repository-content). Keep the token out of browser inputs, shell history and committed files. The server makes GET requests to api.github.com and only sends credentials for the configured name. Keep this loopback service on a trusted single-user machine. Other local processes can make requests to a loopback service.
+## Developer reference
 
-The browser keeps repository metadata and the latest check in session storage for this tab. **Disconnect** clears them. It does not revoke any server credential. Unset the variables and restart the web server to remove private access. Temporary databases are removed after each check. No GitHub writes, webhooks, background runs or pull request comments are created.
+| Command | Purpose |
+| --- | --- |
+| `npm ci` | Install the locked project dependencies |
+| `npm start` | Start the local app at port 4173 |
+| `npm test` | Run offline unit and integration checks |
+| `npm run sandbox:setup` | Pull the pinned Docker runner images |
+| `CRASHLAB_DOCKER_TESTS=1 npm test` | Include both container runners |
+| `node shift.mjs --dir .crashlab/short --rounds 1 --interval 0` | Run the autonomous workflow once |
+| `node replay.mjs --seed 20261223 --round 0 --candidate ./candidate.mjs` | Reproduce the sample failure |
+| `node report.mjs ROUND_DIR OUTPUT.html` | Render a standalone morning report |
 
-## Read the release report
+### Project structure
 
-Run `npm ci` and `npm start` with Node.js 22.18+ and open the [sample report](http://127.0.0.1:4173/#inspector). The **Release report** opens with an order that reserved twice as much stock as requested. Select **Original code** or **Tirion’s proposed fix**, then pick a result in the grid. Each row changes when the order is interrupted and each column changes which version retries it. **How it works** explains the experiment.
-
-Open **Developer evidence** for the order ledger, minimal reproduction, patch diff and raw JSON. **Run 12 tests** reruns the original code with fresh SQLite databases. The recorded report stays separate from the [Live Console](http://127.0.0.1:4173/#live). No model or account is needed for the browser demo.
-
-The included snapshot records a sample run. The original passed 8 of 12 cases. The proposed change passed all 12. A reducer shortened a ten-delivery trace to two deliveries. Each version kept one reservation when paired with itself. With the release changed, the same order reserved eight units instead of four even without a crash.
-
-## Try it locally
-
-Use macOS or Linux with Node.js 22.18+ and npm. Run from the repository root. Install [Tirion](https://www.tirioncode.com/reference/getting-started/install/) and configure a model for live runs. Set `CRASHLAB_TIRION` to the absolute path of the trusted Tirion executable if it is outside the supported installation directories. The CLI must work noninteractively. This can consume provider quota. Only use trusted local candidate modules. They execute as your user. Live diagnosis sends bounded sample module text and synthetic audit data to your configured model.
-
-```sh
-npm ci
-npm test
-node shift.mjs --dir .crashlab/my-review --rounds 1 --interval 0
+```text
+CrashLab/
+├── public/                # Browser UI, sample evidence and benchmark data
+├── benchmarks/            # Reproduction scripts and research notebook
+├── runners/               # Node and Python sandbox runners
+├── runs/                  # Reviewed, timestamped public run evidence
+├── serve.mjs              # Loopback HTTP server
+├── github.mjs             # Repository metadata and scoped access
+├── discovery.mjs          # Source discovery
+├── tirion-analysis.mjs    # Test planning and generation
+├── snapshot.mjs           # Bounded repository archives
+├── sandbox.mjs            # Container execution and test results
+├── fix.mjs                # Focused repair and identical test replay
+├── review.mjs             # PR review evidence
+├── publish.mjs            # Verified GitHub draft PR creation
+├── shift.mjs              # Omega agent workflow and checkpoints
+├── experiments.mjs        # Failure timing and version matrix
+├── worker.mjs             # SQLite reservation worker
+├── reduce.mjs             # Minimal reproduction
+└── report.mjs             # Standalone morning report
 ```
 
-For a diagnostic without model calls, prefix the shift command with `CRASHLAB_MODEL=offline` and use a new directory. Offline mode exercises the same worker and ledger. It skips model-generated proposals and uses deterministic role responses. The test suite covers a compatible key, duplicate effects, lost purchases, and case reuse.
+## Troubleshooting
 
-For a trusted replacement implementation, pass `--candidate ./my-version.mjs`. Export a synchronous `reservationKey({ tenant, orderId, quantity })` that returns a string. Preserve the exact input files for a resumed run. Use a fresh directory for a changed candidate. The current adapter is specific to this order-reservation interface.
+| Problem | What to do |
+| --- | --- |
+| UI does not open | Check Node version and the server terminal. Confirm port 4173 is free before starting a new server. |
+| Tirion is unavailable | Complete its provider setup and verify a headless response. Set `CRASHLAB_TIRION` to its absolute trusted executable and restart the web server. |
+| GitHub request fails | Check repository spelling, visibility, network and API rate limits. Private repositories require the exact repository scope and a read-only token. |
+| Whole repository exceeds limits | Switch to **Selected files** and choose the affected implementation and supporting files. |
+| Sandbox is unavailable | Start a local Docker engine with a Unix socket, check `docker info`, and run `npm run sandbox:setup`. |
+| Tests need external dependencies | Download the generated suite and integrate it into your own project environment. |
+| Suite expired or server restarted | Generate a fresh suite at the same commit. Runnable suites expire after 30 minutes. |
+| Draft PR unavailable | Verify all original checks pass, the scoped token has write permissions and the tested SHA still matches the latest default branch. |
+| Live Console shows a previous run | Set `CRASHLAB_LIVE_DIR` to the desired directory when starting the web server. |
 
-## What the agents do
+## Built with and credits
 
-1. Omega's Explorer uses Tirion to prioritize a boundary for the selected seed. Every round still covers all three boundaries and all four version pairs.
-2. An Omega tool invokes the worker, records the process exits and audits both purchases. Each case has a fresh database. The three cases are termination before a write, termination after commit before acknowledgement, and an acknowledged message redelivered anyway.
-3. The repair step asks Tirion for a proposal once per run. Only a narrowly recognized stable order-ID key can be materialized from a trusted template. No arbitrary generated code is executed. The proposed module is replayed in a separate directory against the same inputs. This repair assumes global order-ID uniqueness. Tenant-local IDs would require a different migration.
-4. The Auditor receives measured counts and the proposal outcome. If a model call fails, the run logs a fallback. The ledger decides whether each experiment passed. No automated merge is implemented. A proposal still needs review and an external SonarQube check.
+- **[Tirion by Sonar](https://www.tirioncode.com/)** authored the worker, experiments, agents, verification code and tests and powers generated recovery scenarios and live repair proposals.
+- **[Omega by Future AGI](https://github.com/future-agi/omega)** coordinates the Explorer and Auditor roles, tool steps and durable checkpoint recovery. We used its [crash-safe workflow recipe](https://github.com/future-agi/omega/tree/main/examples/cookbook/39-crash-safe-workflow) as an API reference.
+- **[SonarQube Cloud](https://sonarcloud.io/project/overview?id=SauravMukherjee44_CrashLab)** checks the main branch. Review its quality gate before releasing proposed changes.
+- **Node.js, SQLite, Docker and GitHub REST API** provide the local experiment engine, isolated runners and repository integration.
+- **OpenAI ChatGPT and Codex** were also used during the hackathon. ChatGPT was the live provider through Tirion. Codex assisted with product design, prompts, setup, interface and implementation, integration checks, documentation and testing.
 
-## Reproduce, interrupt and resume
-
-```sh
-node replay.mjs --seed 20261223 --round 0 --candidate ./candidate.mjs
-```
-
-The replay seed is the round's recorded seed. The round argument is zero-based. Each run uses fresh temporary storage. A reproduced defect is an experiment result, so check the returned failed IDs.
-
-For a separate recovery test, run the one-round command with a fresh directory. Stop the coordinator while workers are executing and repeat that exact command. Omega persists each superstep using atomic rename. A partially completed tool step can re-enter, which is why Omega warns about its tool journal. A separate result file per case prevents finished experiments being run again. An interrupted case may start over with a clean ledger. A completed round is skipped. A crash during the one-time model proposal can leave it pending for manual review.
-
-## Inspect the evidence
-
-The default invocation runs one round and exits. Use `--dir` to resume the same input. Use `CRASHLAB_PUBLIC_LOG=1` for a filtered timestamped log under `runs/`. The first sample log records one completed round from an interrupted session. Independent runs have distinct identifiers and must never be combined.
-
-For the optional Night Shift run, use a separate directory and leave the coordinator alone until round 73 finishes. The first and last rounds are scheduled six hours apart. Inputs vary across rounds. The run needs network access for Tirion and a machine that stays awake. The 23 December unattended run started from commit `415d050`, which uses the same experiment and repair logic.
-
-```sh
-CRASHLAB_PUBLIC_LOG=1 node shift.mjs --dir .crashlab/night --rounds 73 --interval 300
-```
-
-Each run stores evidence under `<dir>/runs/<run-id>/round-001/`. Inspect `evidence.json`, `repair.json`, `repair-verification/evidence.json`, and `done.json`. Keep session exports and local databases out of version control.
-
-To isolate the smallest reproducer for a specific order, replace ROUND below with that round directory. The reducer removes individual deliveries and checks whether the error survives removing the crash.
-
-```sh
-node reduce.mjs < ROUND/afterCommit-baseline-candidate/result.json
-```
-
-## Watch the live console
-
-With the shift already running, start the **web server** in a second terminal from the repository root. Point it at the same directory you passed to `--dir`.
-
-```sh
-CRASHLAB_LIVE_DIR="$PWD/.crashlab/night" npm start
-```
-
-Open [Live Console](http://127.0.0.1:4173/#live). The server reads completed JSONL lines once a second and sends updates over a local event stream. It checks the coordinator process using the shift lock. Without a configured directory it displays the newest timestamped log in `runs/` with unknown worker status and the default Night Shift schedule.
-
-The countdown targets six hours from the recorded start. The bar counts completed rounds. Check the first and last event timestamps to verify the recorded duration. Agent badges reflect the latest round's milestones. The repair step can recheck a proposal from an earlier round.
-
-Press `/` to search, choose **Failures** for failed cases, or open any event to inspect its JSON. **Follow** controls scrolling only. Click the time heading to switch between IST and UTC. **Export JSONL** saves all console events with a restricted set of fields. Raw prompts, model output, paths and private session data stay out of the stream. Opening and closing the console leaves the shift untouched.
-
-## Build and review
-
-Tirion authored the worker, experiments, agents, verification code and tests. Codex assisted with design, prompts, setup, integration checks, testing, interface design, implementation and documentation. The live provider for this build was ChatGPT through Tirion. Omega runs the orchestration and checkpoint logic. The design uses the [Omega crash-safe workflow recipe](https://github.com/future-agi/omega/tree/main/examples/cookbook/39-crash-safe-workflow) as an API reference.
-
-[SonarQube Cloud](https://sonarcloud.io/project/overview?id=SauravMukherjee44_CrashLab) analyzes pushes to main. Review the quality gate before releasing any proposal. Experiment results apply only to the tested schedules and sample modules.
+CrashLab is licensed under [MIT](LICENSE).
