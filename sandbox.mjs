@@ -35,7 +35,8 @@ export function register(suite) {
   const runner = runtime(suite);
   if (!runner) return { ...suite, runner };
   if (suite.files.some((f) => f.path === suite.filename)) {
-    const filename = suite.filename.replace(/[^/]+$/, (name) => 'generated_' + name);
+    const start = suite.filename.lastIndexOf('/') + 1;
+    const filename = suite.filename.slice(0, start) + 'generated_' + suite.filename.slice(start);
     suite = { ...suite, filename };
   }
   const ticket = randomUUID();
