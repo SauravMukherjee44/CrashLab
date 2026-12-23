@@ -1,3 +1,4 @@
+import { setTimeout as sleep } from 'node:timers/promises';
 import { AgentWorkflowRunner, OmegaRuntime, ProviderRegistry, ToolRegistry, agentStep, defineWorkflow, inputStep, outputStep, tool, toolStep } from '@future-agi/omega-core';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, readFileSync, existsSync, appendFileSync, openSync, closeSync } from 'node:fs';
@@ -13,7 +14,8 @@ for (let i = 0; i < args.length; i += 2) {
   options[key] = args[i + 1];
 }
 const rounds = Number(options.rounds), interval = Number(options.interval), seed = Number(options.seed);
-if (rounds !== 1 || interval !== 0 || !Number.isSafeInteger(seed) || seed < 0) throw Error('Only --rounds 1 --interval 0 and a nonnegative safe integer seed are supported');
+const validSchedule = (rounds === 1 && interval === 0) || (rounds === 73 && interval === 300);
+if (!validSchedule || !Number.isSafeInteger(seed) || seed < 0) throw Error('Use one immediate round or the explicit 73-round schedule and a nonnegative integer seed');
 if (!options.dir) mkdirSync('.crashlab', { recursive: true });
 const dir = options.dir ? resolve(options.dir) : mkdtempSync(resolve('.crashlab/short-'));
 const candidate = resolve(options.candidate);
@@ -65,6 +67,8 @@ try {
     mkdirSync(directory, { recursive: true });
     const donePath = join(directory, 'done.json');
     if (existsSync(donePath)) { log('resume.decision', { round: round + 1, decision: 'skip-done' }); continue; }
+    const waitMs = manifest.started + round * interval * 1000 - Date.now();
+    if (waitMs > 0) await sleep(waitMs);
     const roundLog = (step, data) => log(step, { round: round + 1, ...data });
     roundLog('round.started', { seed: seed + round });
     const makeModel = modelRole => ({ id: `tirion-local-${modelRole}`, supports: ['text'], generate: async request => {

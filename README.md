@@ -45,7 +45,13 @@ For a separate recovery test, run the one-round command with a fresh directory. 
 
 ## Inspect the evidence
 
-Each invocation runs one round and exits. Use `--dir` to resume the same input. Use `CRASHLAB_PUBLIC_LOG=1` for a filtered timestamped log under `runs/`. The included log records one completed sample round. No background schedule is required.
+The default invocation runs one round and exits. Use `--dir` to resume the same input. Use `CRASHLAB_PUBLIC_LOG=1` for a filtered timestamped log under `runs/`. The first sample log records one completed round from an interrupted session. Independent runs have distinct identifiers and must never be combined.
+
+For the optional Night Shift run, use a separate directory and leave the coordinator alone until round 73 finishes. The first and last rounds are scheduled six hours apart. Inputs vary across rounds. The run needs network access for Tirion and a machine that stays awake. The 23 December unattended run started from commit `415d050`, which uses the same experiment and repair logic.
+
+```sh
+CRASHLAB_PUBLIC_LOG=1 node shift.mjs --dir .crashlab/night --rounds 73 --interval 300
+```
 
 Each run stores evidence under `<dir>/runs/<run-id>/round-001/`. Inspect `evidence.json`, `repair.json`, `repair-verification/evidence.json`, and `done.json`. Keep session exports and local databases out of version control.
 
@@ -57,6 +63,6 @@ node reduce.mjs ROUND/afterCommit-baseline-candidate/result.json
 
 ## Build and review
 
-Tirion authored the worker, experiments, agents, verification code and tests. Codex assisted with design, prompts, setup, integration checks, testing, interface design and documentation. The live provider for this build was ChatGPT through Tirion. Omega runs the orchestration and checkpoint logic. The design uses the [Omega crash-safe workflow recipe](https://github.com/future-agi/omega/tree/main/examples/cookbook/39-crash-safe-workflow) as an API reference.
+Tirion authored the worker, experiments, agents, verification code and tests. Codex assisted with design, prompts, setup, integration checks, testing, interface design, implementation and documentation. The live provider for this build was ChatGPT through Tirion. Omega runs the orchestration and checkpoint logic. The design uses the [Omega crash-safe workflow recipe](https://github.com/future-agi/omega/tree/main/examples/cookbook/39-crash-safe-workflow) as an API reference.
 
-SonarQube Cloud is a separate release check. This local build has no verified cloud gate. Before releasing, connect the repository and check the unchanged event gate on main. Experiment results apply only to the tested schedules and sample modules.
+[SonarQube Cloud](https://sonarcloud.io/project/overview?id=SauravMukherjee44_CrashLab) analyzes pushes to main. Review the quality gate before releasing any proposal. Experiment results apply only to the tested schedules and sample modules.
