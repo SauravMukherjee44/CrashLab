@@ -5,9 +5,11 @@
 <meta name="color-scheme" content="dark"><title>CrashLab • Crash testing for GitHub</title>
 <meta name="description" content="Generate crash tests for your GitHub repository, run them in Docker and verify a Tirion repair before opening a draft pull request.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2036%2032%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cpath%20fill%3D%22%23ff793e%22%20stroke%3D%22none%22%20d%3D%22M4%200h4v4H4zm24%200h4v4h-4zM8%204h4v4h12V4h4v4h4v4h4v12h-4v4h-5v4h-5v-4h-8v4H9v-4H4v-4H0V12h4V8h4Z%22/%3E%3Cpath%20fill%3D%22%23100e0e%22%20stroke%3D%22none%22%20d%3D%22M6%2013h3v3h3v-3h3v3h-3v3h3v3h-3v-3H9v3H6v-3h3v-3H6zm16%200h6v9h-6z%22/%3E%3C/svg%3E">
-<link rel="stylesheet" href="./console.css"><link rel="stylesheet" href="./ui.css"><link rel="stylesheet" href="./repo.css"><link rel="stylesheet" href="./analysis.css"><link rel="stylesheet" href="./home.css"></head>
+<link rel="stylesheet" href="./console.css"><link rel="stylesheet" href="./ui.css"><link rel="stylesheet" href="./repo.css"><link rel="stylesheet" href="./analysis.css"><link rel="stylesheet" href="./home.css"><link rel="stylesheet" href="./research.css"></head>
 <body>
 <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+<symbol id="flask" viewBox="0 0 24 24"><path d="M8 3h8m-6 0v6L3.6 19A1.4 1.4 0 0 0 5 21h14a1.4 1.4 0 0 0 1.4-2L14 9V3M7 14h10m-7 3h1"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
 <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 22V12M7.5 4.5l9 5"/></symbol>
 <symbol id="stack" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8.5" ry="3.5"/><path d="M3.5 5.5v13c0 4.5 17 4.5 17 0v-13M3.5 12c0 4.5 17 4.5 17 0"/></symbol>
 <symbol id="clip" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
@@ -33,7 +35,7 @@
 </svg>
 <header><div class="container nav">
 <a class="brand" href="#home" aria-label="CrashLab home"><svg viewBox="0 0 36 32" aria-hidden="true"><path fill="currentColor" stroke="none" d="M4 0h4v4H4zm24 0h4v4h-4zM8 4h4v4h12V4h4v4h4v4h4v12h-4v4h-5v4h-5v-4h-8v4H9v-4H4v-4H0V12h4V8h4Z"/><path fill="#100e0e" stroke="none" d="M6 13h3v3h3v-3h3v3h-3v3h3v3h-3v-3H9v3H6v-3h3v-3H6zm16 0h6v9h-6z"/></svg>CrashLab</a>
-<nav class="views" aria-label="CrashLab views"><a href="#home" id="home-link" aria-current="page"><svg><use href="#house"/></svg>Home</a><a href="#inspector" id="inspect-link"><svg><use href="#report"/></svg>Sample report</a><a href="#live" id="live-link"><svg viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m8 0h8"/></svg>Live Console<i></i></a></nav>
+<nav class="views" aria-label="CrashLab views"><a href="#home" id="home-link" aria-current="page"><svg><use href="#house"/></svg>Home</a><a href="#inspector" id="inspect-link"><svg><use href="#report"/></svg><span>Sample<span class="short-hide"> report</span></span></a><a href="#research" id="research-link" aria-label="Research and benchmarks"><svg><use href="#flask"/></svg><span>Research<span class="long-name"> &amp; benchmarks</span></span></a><a href="#live" id="live-link"><svg viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m8 0h8"/></svg><span><span class="short-hide">Live </span>Console</span><i></i></a></nav>
 <a class="gh connect" href="#repo" id="repo-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 1a11.2 11.2 0 0 0-3.54 21.83c.56.1.76-.24.76-.54v-2.15c-3.1.67-3.76-1.31-3.76-1.31-.51-1.3-1.24-1.64-1.24-1.64-1.01-.7.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15.99 1.71 2.61 1.22 3.25.93.1-.72.39-1.22.7-1.5-2.48-.28-5.09-1.24-5.09-5.53 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.14a10.74 10.74 0 0 1 5.6 0c2.14-1.44 3.07-1.14 3.07-1.14.62 1.54.23 2.68.12 2.96.71.78 1.15 1.78 1.15 3 0 4.3-2.62 5.24-5.11 5.52.4.35.76 1.03.76 2.08v3.13c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 1Z"/></svg><span id="repo-label">Connect repo</span></a>
 </div></header>
 <main class="container">
@@ -125,7 +127,7 @@
       <article><div class="lab-mini"><div><svg><use href="#spark"/></svg> Tirion <span>· live.mjs</span></div><div class="bad">− return lines</div><div class="good">+ return lines.slice(0, -1)</div></div>
       <h3>03 <span>Fix, retest and review</span></h3><p>Let Tirion propose a focused patch. CrashLab reruns the identical tests in a fresh container. Review the diff, download it or open a draft PR once all checks pass.</p></article>
     </div>
-    <div class="lab-links"><a href="#inspector"><svg><use href="#report"/></svg> Explore 12 sample tests <svg><use href="#arrow"/></svg></a><a href="#live"><svg><use href="#terminal"/></svg> View Night Shift logs <svg><use href="#arrow"/></svg></a></div>
+    <div class="lab-links"><a href="#inspector"><svg><use href="#report"/></svg> Explore 12 sample tests <svg><use href="#arrow"/></svg></a><a href="#research"><svg><use href="#flask"/></svg> Research &amp; benchmarks <svg><use href="#arrow"/></svg></a><a href="#live"><svg><use href="#terminal"/></svg> View Night Shift logs <svg><use href="#arrow"/></svg></a></div>
   </section>
   <section class="lab-faq" aria-labelledby="start-title">
     <div><h2 id="start-title">Connect your first repo</h2><p>Start with a public GitHub URL or <code>owner/repo</code>. You can review the file selection before you send any code to Tirion.</p><button id="start-home">Enter repository URL <svg><use href="#arrow"/></svg></button></div>
@@ -259,6 +261,92 @@ v2  ACK   tenant-0:20261223-0-purchase-1    +4</pre></div></div>
 <p id="replay-help">Replay reruns the original tests locally with fresh SQLite databases. The sample report and Live Console run stay separate.</p>
 </dialog>
 <div class="record">Sample recorded <span id="recorded"></span></div>
+</section>
+<section id="research" aria-labelledby="research-title" hidden>
+  <div class="study-head">
+    <div>
+      <div class="lab-label"><svg aria-hidden="true"><use href="#flask"/></svg> CrashLab experiments</div>
+      <h1 id="research-title">Research &amp; benchmarks</h1>
+      <p>What survives an interrupted save? When should a retry stop? We tested two open-source packages locally and recorded two recovery experiments in CrashLab.</p>
+    </div>
+    <a class="secondary" href="./benchmarks.json" download="crashlab-benchmarks.json"><svg aria-hidden="true"><use href="#download"/></svg> Download JSON</a>
+  </div>
+  <p id="study-loading" role="status">Loading recorded measurements…</p>
+  <div id="study-results" hidden>
+    <section class="study-box" aria-labelledby="save-title">
+      <div class="study-split">
+        <div>
+          <div class="study-source"><svg aria-hidden="true"><use href="#stack"/></svg> <a href="https://github.com/npm/write-file-atomic/blob/v5.0.1/lib/index.js" target="_blank" rel="noreferrer">write-file-atomic@5.0.1 ↗</a></div>
+          <h2 id="save-title">Can a config file survive a crash?</h2>
+          <p>We stopped two Node.js writers just after each opened a file and before either wrote new data. One opened the target directly, truncating it. The other created a temporary file.</p>
+          <div class="study-note">One interruption per strategy · macOS arm64</div>
+        </div>
+        <div class="save-chart">
+          <div class="study-row"><h3>Target file size</h3><div class="study-switch" role="group" aria-label="File measurement point">
+            <button id="at-stop" aria-pressed="true">After crash</button><button id="at-retry" aria-pressed="false">After retry</button>
+          </div></div>
+          <div aria-live="polite">
+            <div class="study-row"><span>Direct write</span><b id="direct-size"></b></div>
+            <div class="byte-track" aria-hidden="true"><i id="direct-bar"></i></div>
+            <div class="study-row"><span>Atomic write</span><b id="atomic-size"></b></div>
+            <div class="byte-track" aria-hidden="true"><i id="atomic-bar"></i></div>
+            <p id="save-finding"></p>
+          </div>
+        </div>
+      </div>
+      <details class="study-method"><summary>Method and limitations</summary>
+        <p>Each writer started with the same 16 KiB JSON config in a separate temporary directory. The direct writer opened the target with <code>w</code>. The atomic writer stopped at <code>tmpfileCreated</code>. Both child processes received <code>SIGKILL</code>. We compared the target byte for byte with the original, counted leftover files, then repeated the save once without interruption.</p>
+        <p>Atomic replacement kept the original intact but left one temporary file. The direct writer left no extra file. Both retries saved the intended new content. This experiment covers a single process interruption. It does not measure power-loss durability, throughput or a production failure rate.</p>
+        <a href="https://github.com/SauravMukherjee44/CrashLab/blob/main/benchmarks/file-save.mjs" target="_blank" rel="noreferrer">View Node.js harness ↗</a>
+      </details>
+    </section>
+    <section class="study-box" aria-labelledby="retry-title">
+      <div class="study-split">
+        <div>
+          <div class="study-source"><svg aria-hidden="true"><use href="#retry"/></svg> <a href="https://pypi.org/project/backoff/2.2.1/" target="_blank" rel="noreferrer">backoff@2.2.1 ↗</a></div>
+          <h2 id="retry-title">When should retries stop?</h2>
+          <p>Tirion generated checks for a temporary dependency failure, two ways of handling exhausted retries and cancellation during an async wait.</p>
+          <div class="study-note">One pytest run · Python 3.12 · Mocked waits</div>
+        </div>
+        <div class="retry-chart">
+          <div class="study-row"><h3>Retry behavior</h3><strong id="retry-score"></strong></div>
+          <div id="retry-cases"></div>
+        </div>
+      </div>
+      <details class="study-method"><summary>Method and limitations</summary>
+        <p>We reviewed the generated tests and ran them on the published Python package outside the built-in sandbox. The tests replace sleep calls and use controlled exceptions. They check attempt counts, callback data, return values and cancellation. With the retry limit set to three calls, we tested both raising the last error and returning <code>None</code>.</p>
+        <p>The checks measure behavior. Mocking the waits means the run cannot establish real latency or network performance.</p>
+        <a href="https://github.com/SauravMukherjee44/CrashLab/blob/main/benchmarks/backoff_checks.py" target="_blank" rel="noreferrer">View the four pytest cases ↗</a>
+      </details>
+    </section>
+    <div class="study-heading"><h2>Controlled CrashLab studies</h2><p>These comparisons use a sample workload and a deliberately introduced regression. Each score counts passing checks on the same cases before and after a change.</p></div>
+    <div class="study-pair">
+      <article class="study-box">
+        <div class="study-source"><svg aria-hidden="true"><use href="#branch"/></svg> SQLite · Version changes</div>
+        <h3>Duplicate reservations</h3>
+        <div id="inventory-score" class="study-score"></div>
+        <p id="inventory-finding"></p>
+        <p id="reduction-finding"></p>
+        <a href="#inspector">Explore recorded cases <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </article>
+      <article class="study-box">
+        <div class="study-source"><svg aria-hidden="true"><use href="#diff-icon"/></svg> Docker · Node 24</div>
+        <h3>Interrupted event logs</h3>
+        <div id="repair-score" class="study-score"></div>
+        <p>We removed the final newline check in a disposable copy of CrashLab. The reader published an unfinished record. Tirion’s patch kept it hidden until the write finished.</p>
+        <p id="hash-match"></p>
+        <details class="study-method"><summary>Inspect the patch and test hash</summary><pre id="study-patch"></pre></details>
+      </article>
+    </div>
+    <section class="study-reading" aria-labelledby="study-reading-title">
+      <h2 id="study-reading-title">Research behind the tests</h2>
+      <div class="study-pair">
+        <div><a href="https://www.usenix.org/conference/osdi18/presentation/mohan" target="_blank" rel="noreferrer">Bounded crash testing · OSDI ’18 ↗</a><p>Mohan and colleagues systematically varied short sequences of filesystem operations. Our narrower file test covers one process-level interruption point.</p></div>
+        <div><a href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/" target="_blank" rel="noreferrer">Safe retries · AWS Builders’ Library ↗</a><p>A stable request identifier lets a service recognize a retry. The SQLite study asks whether the old and new workers still recognize the same order during a deploy or rollback.</p></div>
+      </div>
+      <div class="study-row"><span id="study-stamp"></span><a href="https://github.com/SauravMukherjee44/CrashLab/tree/main/benchmarks" target="_blank" rel="noreferrer">Reproduction guide ↗</a></div>
+    </section>
+  </div>
 </section>
 <section id="repository" hidden aria-label="GitHub repository">
 <div class="r-top"><span class="kicker"><svg><use href="#branch"/></svg> GitHub <span>/</span> <span id="repo-crumb">New connection</span></span>
@@ -425,4 +513,4 @@ v2  ACK   tenant-0:20261223-0-purchase-1    +4</pre></div></div>
 </section>
 </section>
 <footer><a class="gh" href="https://github.com/SauravMukherjee44/CrashLab" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 1a11.2 11.2 0 0 0-3.54 21.83c.56.1.76-.24.76-.54v-2.15c-3.1.67-3.76-1.31-3.76-1.31-.51-1.3-1.24-1.64-1.24-1.64-1.01-.7.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15.99 1.71 2.61 1.22 3.25.93.1-.72.39-1.22.7-1.5-2.48-.28-5.09-1.24-5.09-5.53 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.14a10.74 10.74 0 0 1 5.6 0c2.14-1.44 3.07-1.14 3.07-1.14.62 1.54.23 2.68.12 2.96.71.78 1.15 1.78 1.15 3 0 4.3-2.62 5.24-5.11 5.52.4.35.76 1.03.76 2.08v3.13c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 1Z"/></svg>GitHub<svg><use href="#link"/></svg></a><span>Omega orchestration <strong>·</strong> Tirion repair</span></footer>
-</main><script type="module" src="./ui.js"></script><script type="module" src="./console.js"></script><script type="module" src="./repo.js"></script><script type="module" src="./home.js"></script></body></html>
+</main><script type="module" src="./ui.js"></script><script type="module" src="./console.js"></script><script type="module" src="./repo.js"></script><script type="module" src="./home.js"></script><script type="module" src="./research.js"></script></body></html>

@@ -283,6 +283,7 @@ function route() {
   const routes = {
     live: 'Live Console',
     inspector: 'Sample report',
+    research: 'Research & benchmarks',
     repo: 'GitHub repository',
     home: 'Crash testing for GitHub',
   };
@@ -294,6 +295,7 @@ function route() {
     ['live', 'console', 'live-link'],
     ['repo', 'repository', 'repo-link'],
     ['inspector', 'inspector', 'inspect-link'],
+    ['research', 'research', 'research-link'],
   ]) {
     el(section).hidden = view !== key;
     el(link).setAttribute('aria-current', view === key ? 'page' : 'false');

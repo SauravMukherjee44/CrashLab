@@ -22,6 +22,10 @@ Home automatically cycles through duplicate delivery, API timeout, worker crash 
 
 The [sample report](http://127.0.0.1:4173/#inspector) shows recorded inventory experiments. **Play all 12** walks the selected version through every timing and version pair. **Run 12 tests** runs the original worker again on the local server. The [Live Console](http://127.0.0.1:4173/#live) follows a separate Night Shift run.
 
+## Research & benchmarks
+
+Open the [interactive measurements](http://127.0.0.1:4173/#research) to compare file contents after an interrupted update and its retry, inspect Python retry outcomes, and review two controlled CrashLab studies. The [research notebook](benchmarks/README.md) includes versions, methods, limitations, linked research and reproduction commands. [Download the recorded JSON](public/benchmarks.json). Each figure is a local observation. The animated home page and repeated Night Shift rounds do not contribute to benchmark counts.
+
 ## Repair a failing assertion
 
 Start with a complete sandbox run that has at least one assertion failure. Choose **Fix & retest** to send Tirion filtered source around the cited failures, a test excerpt, recovery expectations and bounded assertion details. This is a separate model request. Private code requires an extra confirmation. Sensitive data filters are heuristic. Use only repositories whose code and diagnostics you may share.
