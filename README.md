@@ -22,6 +22,12 @@
   <a href="#troubleshooting">Troubleshooting</a>
 </p>
 
+<p align="center">
+  <img src="docs/assets/crashlab-landing.jpg" alt="CrashLab landing page showing GitHub repository connection, developer navigation, and a duplicate-delivery crash simulation with before-and-after results." width="100%">
+  <br>
+  <em>CrashLab's landing page and interactive recovery simulation.</em>
+</p>
+
 ## Why CrashLab?
 
 A unit test can pass on both sides of a release while the operation still breaks during a deployment. Imagine an order worker that commits a stock reservation, crashes before acknowledging the message, and gets redeployed. The new worker retries the same order with a different reservation key. Suddenly, one purchase reserves stock twice.
