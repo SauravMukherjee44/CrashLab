@@ -8,7 +8,13 @@ export function atomic(path, value) {
   writeFileSync(`${path}.tmp`, JSON.stringify(value, null, 2));
   renameSync(`${path}.tmp`, path);
 }
-export function experiments({ directory, candidate, seed, round, choice, log }) {
+export function experiments({ directory, candidate, seed, round, choice, log = () => {} }) {
+  candidate = resolve(candidate);
+  const trial = Math.abs(Number(seed) + round * 16);
+  const quantity = 1 + trial % 7;
+  const redeliveries = 1 + trial % 4;
+  const orders = [1, 2].map(n => ({ tenant: `tenant-${trial % 3}`, orderId: `${seed}-${round}-purchase-${n}`, quantity }));
+  const retryOrders = Math.floor(trial/4)%2 ? [...orders].reverse() : orders;
   const versions = { baseline: join(root, 'baseline.mjs'), candidate };
   const results = [];
   const boundaries = ['beforeWrite', 'afterCommit', 'none'];
@@ -23,23 +29,18 @@ export function experiments({ directory, candidate, seed, round, choice, log }) 
     // An unfinished case starts from a clean isolated ledger, never a partial replay.
     const dbPath = join(dir, 'ledger.sqlite');
     for (const suffix of ['', '-wal', '-shm']) rmSync(dbPath + suffix, { force: true });
-    const quantity = 1 + (seed % 7);
-    const prefix = `${seed}-${id}`;
-    const orders = [1, 2].map(n => ({ tenant: `tenant-${seed % 3}`, orderId: `${prefix}-purchase-${n}`, quantity }));
     const exits = [];
     function invoke(version, order, point) {
       const p = spawnSync(process.execPath, [join(root, 'worker.mjs'), dbPath, versions[version], JSON.stringify(order), point], { encoding: 'utf8', timeout: 10000 });
       const expectedSignal = point === 'none' ? null : 'SIGKILL';
       const ok = !p.error && p.signal === expectedSignal && (expectedSignal ? p.status === null : p.status === 0 && p.stdout === 'ACK');
-      const exit = { version, orderId: order.orderId, boundary: point, status: p.status, signal: p.signal, expectedSignal, ok, error: p.error?.message, stderr: p.stderr };
+      const exit = { version, orderId: order.orderId, boundary: point, status: p.status, signal: p.signal, expectedSignal, acknowledged: p.stdout === 'ACK', ok, error: p.error?.message, stderr: p.stderr };
       exits.push(exit);
       log('worker.exit', { caseId: id, ...exit });
     }
-    for (const order of orders) {
-      invoke(first, order, boundary);
-      invoke(retry, order, 'none');
-      invoke(retry, order, 'none');
-    }
+    for (const order of orders) invoke(first, order, boundary);
+    // Acknowledged deliveries ('none') are intentionally redelivered too.
+    for (let n = 0; n < redeliveries; n++) for (const order of retryOrders) invoke(retry, order, 'none');
     const db = new DatabaseSync(dbPath);
     const rows = db.prepare('SELECT * FROM reservations ORDER BY order_id, reservation_key').all();
     db.close();
@@ -49,9 +50,10 @@ export function experiments({ directory, candidate, seed, round, choice, log }) 
       return { order, expected: { count: 1, quantity }, actual, pass: actual.count === 1 && actual.quantity === quantity };
     });
     const pass = exits.every(e => e.ok) && audit.every(a => a.pass) && rows.length === orders.length;
-    const result = { id, first, retry, boundary, pass, audit, rows, exits, replay: `CRASHLAB_MODEL=offline node shift.mjs --dir ${JSON.stringify(resolve(directory, 'replay'))} --rounds 1 --interval 0 --seed ${seed} --candidate ${JSON.stringify(candidate)}` };
+    const quote = value => `'${String(value).replaceAll("'", "'\\''")}'`;
+    const result = { id, first, retry, boundary, pass, redeliveries, audit, rows, exits, replay: `CRASHLAB_MODEL=offline ${quote(process.execPath)} ${quote(join(root, 'replay.mjs'))} --seed ${seed} --round ${round} --candidate ${quote(candidate)}` };
     atomic(output, result);
-    log('experiment.finished', { caseId: id, pass, audit });
+    log('experiment.finished', { caseId: id, pass, observed: { count: rows.length, quantity: rows.reduce((n, row) => n + row.quantity, 0) }, expected: { count: orders.length, quantity: orders.length * quantity }, evidence: `${id}/result.json` });
     results.push(result);
   }
   const summary = { total: results.length, passed: results.filter(r => r.pass).length, failed: results.filter(r => !r.pass).map(r => r.id), results };

@@ -5,6 +5,7 @@ import { resolve, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { atomic, experiments } from './experiments.mjs';
+import { repair } from './repair.mjs';
 const args = process.argv.slice(2);
 const options = { dir: '.crashlab/demo', rounds: '73', interval: '300', seed: '20261223', candidate: './candidate.mjs' };
 for (let i = 0; i < args.length; i += 2) {
@@ -31,51 +32,88 @@ function lock() {
   }
 }
 lock();
-const log = (step, data = {}) => appendFileSync(join(dir, 'runs', `${manifest.runId}.jsonl`), JSON.stringify({ timestamp: new Date().toISOString(), step, ...data }) + '\n');
+const publicLog = process.env.CRASHLAB_PUBLIC_LOG === '1';
+const logDir = publicLog ? resolve('runs') : join(dir, 'runs');
+if (publicLog && !/^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/.test(manifest.runId)) throw Error('Invalid public run id');
+mkdirSync(logDir, { recursive: true });
+const log = (step, data = {}) => {
+  if (publicLog && step === 'worker.exit' && data.ok === true && data.signal === null) return;
+  // Public logs use a strict allowlist, never arbitrary model, repair or error text.
+  const safe = publicLog ? Object.fromEntries(Object.entries(data).filter(([key, value]) =>
+    (['round', 'seed', 'passed', 'total', 'failed', 'fixedCount', 'regressedCount', 'verifiedPassed'].includes(key) && typeof value === 'number' && Number.isFinite(value)) ||
+    (key === 'caseId' && typeof value === 'string' && /^(none|afterCommit|beforeWrite)-(baseline|candidate)-(baseline|candidate)$/.test(value)) ||
+    (key === 'failed' && Array.isArray(value) && value.every(id => typeof id === 'string' && /^(none|afterCommit|beforeWrite)-(baseline|candidate)-(baseline|candidate)$/.test(id))) ||
+    (key === 'signal' && (value === 'SIGKILL' || value === null)) ||
+    (key === 'role' && ['explorer', 'auditor'].includes(value)) ||
+    (key === 'decision' && ['skip-done', 'restore-finished', 'resume', 'run'].includes(value)) ||
+    (key === 'phase' && ['finished', 'running', 'pending', 'after_superstep'].includes(value)) ||
+    (['authoritative', 'repairFailed', 'mergeAllowed', 'pass', 'ok'].includes(key) && typeof value === 'boolean')
+  )) : data;
+  appendFileSync(join(logDir, `${manifest.runId}.jsonl`), JSON.stringify({ timestamp: new Date().toISOString(), step, ...safe }) + '\n');
+};
 try {
   if (!existsSync(manifestPath)) atomic(manifestPath, manifest);
   for (let round = 0; round < rounds; round++) {
     const directory = join(dir, 'runs', manifest.runId, `round-${String(round + 1).padStart(3, '0')}`);
     mkdirSync(directory, { recursive: true });
     const donePath = join(directory, 'done.json');
-    if (existsSync(donePath)) continue;
+    if (existsSync(donePath)) { log('resume.decision', { round: round + 1, decision: 'skip-done' }); continue; }
     const delay = manifest.started + round * interval * 1000 - Date.now();
     if (delay > 0) await sleep(delay);
     const roundLog = (step, data) => log(step, { round: round + 1, ...data });
     roundLog('round.started', { seed: seed + round });
-    const model = { id: 'tirion-local', supports: ['text'], generate: async request => {
-      const prompt = JSON.stringify(request.messages.map(m => ({ role: m.role, content: m.content })));
+    const makeModel = modelRole => ({ id: `tirion-local-${modelRole}`, supports: ['text'], generate: async request => {
+      const text = content => typeof content === 'string' ? content : Array.isArray(content) ? content.map(part => typeof part === 'string' ? part : part.text ?? '').join('\n') : content?.text ?? '';
+      const prompt = request.messages.map(m => text(m.content)).filter(Boolean).join('\n\n');
       if (process.env.CRASHLAB_MODEL === 'offline') {
-        roundLog('model.offline', { mode: 'deterministic', authoritative: false });
+        roundLog('model.offline', { role: modelRole, mode: 'deterministic', authoritative: false });
         return { content: prompt.includes('AUDIT_MEASURED') ? 'Measured ledger evidence is authoritative; report failed cases, never override results.' : ['beforeWrite', 'afterCommit', 'none'][(seed + round) % 3] };
       }
       const scratch = mkdtempSync(join(tmpdir(), 'crashlab-model-'));
       try {
-        const content = execFileSync('tirion', ['--mode', 'ask', '--no-subagents', '--prompt', prompt], { cwd: scratch, timeout: 65000, stdio: ['ignore', 'pipe', 'ignore'], encoding: 'utf8', maxBuffer: 1024 * 1024 }).trim().slice(0, 600);
+        const content = execFileSync('tirion', ['--in-process', '--mode', 'ask', '--no-subagents', '--prompt', prompt], { cwd: scratch, timeout: 65000, stdio: ['ignore', 'pipe', 'ignore'], encoding: 'utf8', maxBuffer: 1024 * 1024 }).trim().slice(0, 600);
         if (!content) throw Error('Empty model response');
-        roundLog('model.response', { content });
+        roundLog('model.response', { role: modelRole, content, authoritative: false });
         return { content };
       } catch {
-        roundLog('model.fallback', { reason: 'model invocation failed or returned empty output', authoritative: false });
+        roundLog('model.fallback', { role: modelRole, reason: 'model invocation failed or returned empty output', authoritative: false });
         return { content: 'afterCommit' };
       } finally { rmSync(scratch, { recursive: true, force: true }); }
-    } };
-    const role = (id, instructions) => ({ id, name: id, model: model.id, instructions, tools: [] });
-    const agents = [role('explorer', 'Choose exactly one risk boundary: beforeWrite, afterCommit, none. Reply only with that token.'), role('auditor', 'Interpret measured duplicate or missing reservation effects across releases in at most two short sentences. Computed evidence is authoritative.')];
+    } });
+    const models = [makeModel('explorer'), makeModel('auditor')];
+    const role = (id, instructions) => ({ id, name: id, model: `tirion-local-${id}`, instructions, tools: [] });
+    const agents = [role('explorer', 'Prioritize exactly one boundary: beforeWrite, afterCommit, none. Start with that token, then briefly explain the choice using previous failing case ids and counts, or initial crash risk when unavailable. none means successful acknowledgment followed by duplicate delivery, not absence of risk.'), role('auditor', 'Give release advice in at most three sentences, grounded only in measured version direction, counts and proposal regression results. Explicitly label none as successful acknowledgment followed by duplicate delivery. The deterministic ledger is authoritative, never the LLM alone. Do not invent merge claims; a proposal is not a merge. Missing or failed repair results mean no merge and insufficient proposal evidence.')];
     const tools = new ToolRegistry();
     tools.register(tool({ name: 'experiment', description: 'Execute isolated real SQLite crash and retry experiments for all version directions and boundaries.', inputSchema: { choice: 'string' }, execute: ({ choice }) => {
-      const token = ['beforeWrite', 'afterCommit', 'none'].find(x => String(choice).includes(x)) || 'afterCommit';
+      const token = String(choice).trim().match(/^(beforeWrite|afterCommit|none)\b/)?.[1] || 'afterCommit';
       const evidence = experiments({ directory, candidate, seed: seed + round, round, choice: token, log: roundLog });
-      return { summary: JSON.stringify({ total: evidence.total, passed: evidence.passed, failed: evidence.failed, anomalies: evidence.results.filter(r => !r.pass).map(r => ({ id: r.id, audit: r.audit, exitsValid: r.exits.every(e => e.ok) })) }) };
+      let proposal;
+      try {
+        proposal = repair({ directory, campaignDir: dir, candidate, seed: seed + round, round, log: roundLog, summary: evidence });
+        // Validate transport here too: malformed proposals fail closed.
+        if (!proposal || typeof proposal !== 'object' || typeof proposal.then === 'function') throw Error('Invalid synchronous repair proposal');
+        JSON.stringify(proposal);
+        roundLog('repair.proposal', { proposal, fixedCount: proposal.fixedCount, regressedCount: proposal.regressedCount, verifiedPassed: proposal.passed, mergeAllowed: false });
+      } catch {
+        proposal = { repairFailed: true, mergeAllowed: false };
+        roundLog('repair.failed', proposal);
+      }
+      return { summary: JSON.stringify({ evidence: { total: evidence.total, passed: evidence.passed, failed: evidence.failed, example: evidence.results.find(r => !r.pass)?.audit[0] }, proposal, mergeAllowed: false, none: 'successful acknowledgment followed by duplicate delivery' }) };
     } }));
-    const runtime = new OmegaRuntime({ tools, providers: new ProviderRegistry().register(model) });
-    const graph = defineWorkflow({ id: 'crashlab', name: 'CrashLab', steps: [inputStep(), agentStep('choose', agents[0], { input: 'Choose risk boundary for seed {{input.seed}}' }), toolStep('execute', 'experiment', { arguments: { choice: '{{nodes.choose.content}}' } }), agentStep('inspect', agents[1], { input: 'AUDIT_MEASURED {{nodes.execute.content.summary}}' }), outputStep('final', { inputFrom: 'nodes.inspect.content' })] }).workflow;
+    const runtime = new OmegaRuntime({ tools, providers: new ProviderRegistry().register(models[0]).register(models[1]) });
+    const graph = defineWorkflow({ id: 'crashlab', name: 'CrashLab', steps: [inputStep(), agentStep('choose', agents[0], { input: 'Choose risk boundary for seed {{input.seed}}. Previous original ledger counts and failed ids: {{input.previous}}' }), toolStep('execute', 'experiment', { arguments: { choice: '{{nodes.choose.content}}' } }), agentStep('inspect', agents[1], { input: 'AUDIT_MEASURED {{nodes.execute.content.summary}}' }), outputStep('final', { inputFrom: 'nodes.inspect.content' })] }).workflow;
     const checkpointPath = join(directory, 'checkpoint.json');
     const runner = new AgentWorkflowRunner({ runtime, agents, onEvent: event => {
       if (event.kind === 'workflow.checkpointed') { atomic(checkpointPath, event.checkpoint); roundLog('workflow.checkpointed', { phase: event.checkpoint.phase, nextNodeIds: event.checkpoint.nextNodeIds }); }
     } });
     const checkpoint = existsSync(checkpointPath) ? JSON.parse(readFileSync(checkpointPath, 'utf8')) : null;
-    const result = checkpoint ? await runner.resume(graph, { input: checkpoint.state.input }, { checkpoint }) : await runner.run(graph, { input: { seed: seed + round } });
+    const previousPath = join(dir, 'runs', manifest.runId, `round-${String(round).padStart(3, '0')}`, 'evidence.json');
+    const previousEvidence = round > 0 && existsSync(previousPath) ? JSON.parse(readFileSync(previousPath, 'utf8')) : null;
+    const previous = previousEvidence ? { total: previousEvidence.total, passed: previousEvidence.passed, failed: previousEvidence.failed, failedIds: previousEvidence.results.filter(r => !r.pass).map(r => r.id) } : null;
+    roundLog('resume.decision', { decision: checkpoint?.phase === 'finished' ? 'restore-finished' : checkpoint ? 'resume' : 'run' });
+    const result = checkpoint?.phase === 'finished'
+      ? { status: 'finished', output: checkpoint.state.output }
+      : checkpoint ? await runner.resume(graph, { input: checkpoint.state.input }, { checkpoint }) : await runner.run(graph, { input: { seed: seed + round, previous: JSON.stringify(previous) } });
     if (result.error || !existsSync(join(directory, 'evidence.json'))) throw Error(`Workflow failed: ${JSON.stringify(result.error ?? result.status)}`);
     atomic(donePath, { status: result.status, output: result.output, completed: new Date().toISOString() });
     const evidence = JSON.parse(readFileSync(join(directory, 'evidence.json'), 'utf8'));
