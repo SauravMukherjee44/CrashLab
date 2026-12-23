@@ -1,14 +1,13 @@
 """Compile the two public package measurements from a local run, excluding machine paths."""
 import json
-import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from xml.etree import ElementTree
 from importlib.metadata import version
 from platform import python_version
 
-file_report = json.loads(Path(sys.argv[1]).read_text())
-report = ElementTree.parse(sys.argv[2]).getroot().find("testsuite")
+file_report = json.loads(Path("save.json").read_text(encoding="utf-8"))
+report = ElementTree.parse("pytest.xml").getroot().find("testsuite")
 cases = []
 for case in report.findall('testcase'):
     cases.append({

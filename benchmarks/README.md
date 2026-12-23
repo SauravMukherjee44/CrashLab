@@ -44,7 +44,8 @@ python3 -m venv "$out/venv"
 "$out/venv/bin/python" -m pip install backoff==2.2.1 pytest==9.0.2 pytest-asyncio==1.3.0
 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 "$out/venv/bin/python" -m pytest \
   -p no:cacheprovider -p pytest_asyncio.plugin -q benchmarks/backoff_checks.py --junitxml="$out/pytest.xml"
-"$out/venv/bin/python" benchmarks/record.py "$out/save.json" "$out/pytest.xml" > "$out/measurements.json"
+recorder="$PWD/benchmarks/record.py"
+(cd "$out" && venv/bin/python "$recorder" > measurements.json)
 ```
 
 Use only the local pytest XML produced above. Compare `measurements.json` with the `save` and `retry` fields of the snapshot. Keep machine-specific XML and absolute paths local.

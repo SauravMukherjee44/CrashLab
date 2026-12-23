@@ -118,4 +118,4 @@ async function loadStudy() {
     status.textContent = 'Measurements unavailable. Reload this page to try again.';
   }
 }
-loadStudy();
+await loadStudy();
