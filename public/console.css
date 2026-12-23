@@ -1,0 +1,615 @@
+#inspector {
+  scroll-margin-top: 120px;
+}
+#run-label-live {
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+.views,
+.views a,
+.console-actions,
+.stream,
+.toolbtn,
+.timebounds,
+.progressline,
+.agents,
+.agent,
+.agent-name,
+.log-head,
+.filters,
+.find,
+.terminal-foot {
+  display: flex;
+  align-items: center;
+}
+.views {
+  gap: 24px;
+  margin-left: 24px;
+  height: 100%;
+}
+.views a {
+  height: 100%;
+  gap: 8px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 550;
+  border-bottom: 2px solid transparent;
+  color: var(--soft);
+  padding: 2px 2px 0;
+}
+.views a[aria-current='page'] {
+  color: var(--text);
+  border-color: var(--hot);
+}
+.views a:hover {
+  color: white;
+}
+.views svg {
+  width: 16px;
+}
+.views i,
+.stream:before {
+  content: '';
+  display: block;
+  background: #768294;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.views .online i,
+.stream.online:before {
+  background: var(--green);
+  box-shadow: 0 0 8px #54dcab50;
+}
+#console {
+  font-variant-numeric: tabular-nums;
+}
+.console-actions {
+  gap: 19px;
+}
+.stream {
+  font: 12px var(--mono);
+  gap: 9px;
+  color: #ccd3de;
+}
+.stream.online {
+  color: var(--green);
+}
+.toolbtn,
+.filters select,
+.find {
+  padding: 0 12px;
+  height: 34px;
+  border: 1px solid #333943;
+  background: #191d23;
+  border-radius: 6px;
+  color: #dae0ea;
+  font-size: 12px;
+  font-weight: 500;
+  gap: 7px;
+}
+.toolbtn:hover,
+.filters select:hover {
+  background: #242932;
+}
+.toolbtn svg,
+.find svg {
+  width: 15px;
+  height: 15px;
+}
+#live-warning {
+  padding: 10px 14px;
+  border-left: 2px solid var(--hot);
+  margin-bottom: 15px;
+  background: #241e1b;
+  color: #f1c3aa;
+}
+.telemetry {
+  padding: 22px 24px 16px;
+  background: linear-gradient(110deg, #1d1c1d, #14171c 39%);
+}
+.timers {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 0.92fr 0.95fr;
+  align-items: center;
+}
+.runmetric {
+  padding-left: 16%;
+  border-left: 1px solid #30353f;
+}
+.runmetric strong,
+#countdown {
+  display: block;
+  font: 500 27px/1.2 var(--mono);
+  letter-spacing: -1.2px;
+  margin-top: 7px;
+}
+.timeleft .label {
+  color: #ffac7f;
+}
+#countdown {
+  font-size: clamp(32px, 3.1vw, 44px);
+  color: #ff915d;
+  letter-spacing: -2px;
+  margin: 2px 0 0;
+}
+.progressline {
+  margin-top: 18px;
+  gap: 14px;
+  position: relative;
+}
+#segments {
+  display: flex;
+  gap: 3px;
+  flex: auto;
+  height: 21px;
+}
+#segments i {
+  flex: 1;
+  min-width: 1px;
+  background: #30353d;
+  border-radius: 2px;
+}
+#segments i.done {
+  background: var(--hot);
+}
+#segments i.active {
+  background: #ffcaab;
+  box-shadow: 0 0 8px #ff824e66;
+}
+.progressline b {
+  color: var(--hot);
+  font: 13px var(--mono);
+}
+.timebounds {
+  justify-content: space-between;
+  margin-top: 10px;
+  font: 11px var(--mono);
+  color: var(--soft);
+}
+.agents {
+  gap: 12px;
+  margin: 14px 0;
+}
+.agent {
+  flex: 1;
+  gap: 13px;
+  background: var(--box);
+  padding: 15px 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  min-width: 0;
+}
+.agent-icon {
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  width: 37px;
+  height: 37px;
+  background: #1c2a3e;
+  color: #8bbaff;
+  flex-shrink: 0;
+}
+.agent-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.agent:nth-child(2) .agent-icon {
+  color: #c4a1ff;
+  background: #2b223b;
+}
+.agent:last-child .agent-icon {
+  color: #6ee3c0;
+  background: #152f2a;
+}
+.agent-name {
+  font-weight: 600;
+  gap: 10px;
+  font-size: 14px;
+}
+.agent-name span {
+  font: 10px var(--mono);
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #252a33;
+  color: var(--soft);
+}
+.agent-name [data-state='Done'] {
+  color: var(--green);
+  background: #192c29;
+}
+.agent-name [data-state='Working'] {
+  color: var(--hot);
+  background: #39251e;
+}
+.agent-name [data-state='Fallback'] {
+  color: #efb264;
+  background: #342919;
+}
+.agent p {
+  font: 11px/1.5 var(--mono);
+  margin: 4px 0 0;
+  color: #adb5c2;
+}
+.terminal {
+  background: #101216;
+}
+.log-head,
+.terminal-foot {
+  justify-content: space-between;
+  gap: 12px;
+}
+.log-head {
+  padding: 14px 18px;
+  background: var(--box);
+}
+#event-count {
+  font: 11px var(--mono);
+  color: var(--soft);
+  margin-left: 4px;
+}
+.filters {
+  gap: 8px;
+}
+.find {
+  background: #0e1014;
+  padding: 0 9px;
+  color: var(--mute);
+}
+.find:focus-within {
+  border-color: var(--hot);
+}
+.find input {
+  background: none;
+  border: 0;
+  color: white;
+  font: 12px var(--mono);
+  width: 152px;
+  outline: none;
+  min-width: 0;
+}
+.find input::placeholder {
+  color: #9099aa;
+}
+kbd {
+  padding: 0 4px;
+  border: 1px solid #3a4049;
+  border-radius: 3px;
+  font: 10px/15px var(--mono);
+}
+.filters select {
+  padding-left: 9px;
+  cursor: pointer;
+}
+.filters #follow[aria-pressed='true'] {
+  color: #ffa474;
+  background: #302019;
+  border-color: #5e3828;
+}
+.log-grid {
+  display: grid;
+  grid-template-columns: 124px 75px 105px 215px minmax(0, 1fr);
+  gap: 6px;
+  padding: 0 20px;
+  align-items: center;
+}
+.line-head {
+  font: 10px/32px var(--mono);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--mute);
+  border-block: 1px solid var(--line);
+  background: #181b21;
+}
+#tz-toggle {
+  text-align: left;
+  letter-spacing: inherit;
+  text-transform: uppercase;
+}
+#tz-toggle:hover {
+  color: white;
+}
+#log-lines {
+  height: clamp(270px, 34vh, 535px);
+  overflow: auto;
+  scrollbar-color: #39414d #101216;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+}
+#log-lines summary {
+  font: 12px/1.55 var(--mono);
+  padding-block: 6px;
+  cursor: pointer;
+  list-style: none;
+  color: #c8d1df;
+}
+#log-lines summary::-webkit-details-marker {
+  display: none;
+}
+#log-lines summary:hover,
+#log-lines details[open] summary {
+  background: #212630;
+}
+#log-lines details[open] {
+  border-left: 2px solid var(--hot);
+}
+#log-lines details pre {
+  padding: 12px 24px;
+  color: #c4d3ed;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #191d24;
+}
+.log-grid span {
+  overflow-wrap: anywhere;
+}
+summary span:nth-child(-n + 2) {
+  color: #919daf;
+}
+summary span:nth-child(3) {
+  color: #a8b9d1;
+}
+summary span:last-child {
+  color: #a7afbb;
+}
+summary[data-source='Explorer'] span:nth-child(3) {
+  color: #8bbaff;
+}
+summary[data-source='Tirion'] span:nth-child(3) {
+  color: #c4a1ff;
+}
+summary[data-source='Auditor'] span:nth-child(3),
+summary[data-type='success'] span:last-child {
+  color: #63d8ab;
+}
+summary[data-type='failure'] span:last-child {
+  color: var(--red);
+}
+.terminal-foot {
+  border-top: 1px solid var(--line);
+  font: 11px var(--mono);
+  color: var(--soft);
+  padding: 12px 20px;
+}
+.no-lines {
+  padding: 35px 12px;
+  text-align: center;
+  color: var(--soft);
+  font: 12px var(--mono);
+}
+@media (max-width: 1020px) {
+  .views {
+    margin-left: 5px;
+  }
+  .runmetric {
+    padding-left: 10%;
+  }
+  .log-grid {
+    grid-template-columns: 108px 60px 84px 180px minmax(0, 1fr);
+    padding-inline: 14px;
+  }
+  #log-lines summary {
+    font-size: 11px;
+  }
+  .agent {
+    gap: 8px;
+    padding: 13px;
+  }
+  .agent-icon {
+    width: 31px;
+    height: 31px;
+  }
+  .agent p {
+    font-size: 10px;
+  }
+  .find input {
+    width: 110px;
+  }
+}
+@media (max-width: 800px) {
+  .nav .repo,
+  .nav .slash {
+    display: none;
+  }
+  .agent-icon {
+    display: none;
+  }
+  .agent-name {
+    font-size: 13px;
+  }
+  .log-head {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .find {
+    flex: 1;
+  }
+  .find input {
+    width: 100%;
+  }
+  .timebounds {
+    font-size: 10px;
+  }
+  .console-actions {
+    gap: 10px;
+    flex-direction: column;
+    align-items: end;
+  }
+  .runmetric strong {
+    font-size: 22px;
+  }
+  .timers {
+    grid-template-columns: 1.25fr 1fr 0.85fr 1fr;
+  }
+  .telemetry {
+    padding: 15px;
+  }
+  #segments {
+    gap: 2px;
+  }
+}
+@media (max-width: 680px) {
+  .nav {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 0;
+  }
+  .nav .brand {
+    height: 50px;
+  }
+  .views {
+    order: 4;
+    height: 40px;
+    width: 100%;
+    gap: 24px;
+    margin: 0;
+  }
+  .views a {
+    font-size: 12px;
+    gap: 6px;
+  }
+  #console .titlebar {
+    display: block;
+    margin: 18px 0 14px;
+  }
+  .console-actions {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 10px;
+  }
+  .stream {
+    font-size: 10px;
+  }
+  .toolbtn,
+  .filters select {
+    font-size: 11px;
+    padding: 0 8px;
+  }
+  .timers {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 7px;
+  }
+  .runmetric:nth-child(3) {
+    border: 0;
+    padding: 0;
+  }
+  .runmetric strong {
+    font-size: 21px;
+    margin-top: 3px;
+  }
+  #countdown {
+    font-size: 26px;
+  }
+  .label {
+    letter-spacing: 0.7px;
+    font-size: 9px;
+  }
+  #segments {
+    gap: 1px;
+    height: 15px;
+  }
+  .timebounds {
+    font-size: 9px;
+  }
+  .progressline {
+    gap: 8px;
+  }
+  .progressline b {
+    font-size: 11px;
+  }
+  #elapsed {
+    display: none;
+  }
+  .agents {
+    display: grid;
+    gap: 0;
+    margin: 10px 0;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    overflow: hidden;
+  }
+  .agent {
+    display: block;
+    border: 0;
+    border-radius: 0;
+    padding: 10px 12px;
+  }
+  .agent + .agent {
+    border-top: 1px solid var(--line);
+  }
+  .agent > div:last-child {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .agent-name {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .agent-name span {
+    font-size: 9px;
+  }
+  .agent p {
+    margin: 0;
+    font-size: 10px;
+    text-align: right;
+  }
+  .log-head {
+    padding: 12px;
+  }
+  .filters {
+    gap: 5px;
+  }
+  .filters > * {
+    min-width: 0;
+  }
+  .filters select {
+    max-width: 100px;
+  }
+  .filters #follow {
+    gap: 3px;
+  }
+  .find {
+    padding-inline: 5px;
+  }
+  .find input {
+    font-size: 11px;
+  }
+  kbd,
+  #tail-mode {
+    display: none;
+  }
+  .log-grid {
+    grid-template-columns: 91px 36px 1fr;
+    gap: 3px;
+    padding-inline: 12px;
+  }
+  .line-head {
+    font-size: 9px;
+  }
+  .line-head span:nth-child(n + 4) {
+    display: none;
+  }
+  #log-lines summary {
+    font-size: 10px;
+    line-height: 1.45;
+    border-bottom: 1px solid #22272f;
+    padding-block: 9px;
+  }
+  summary span:nth-child(4) {
+    grid-column: 1/4;
+    font-size: 11px;
+  }
+  summary span:last-child {
+    grid-column: 1/4;
+  }
+  .terminal-foot {
+    padding: 10px;
+    font-size: 10px;
+  }
+  #log-lines {
+    height: 370px;
+  }
+}

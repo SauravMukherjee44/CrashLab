@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark"><title>CrashLab • Release inspector</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ff7040'/%3E%3Cpath d='M19 3 6 19h9l-2 10 13-16h-9z' fill='%23101418'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="./ui.css"></head>
+<link rel="stylesheet" href="./ui.css"><link rel="stylesheet" href="./console.css"></head>
 <body>
 <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
 <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 22V12M7.5 4.5l9 5"/></symbol>
@@ -19,11 +19,12 @@
 <header><div class="container nav">
 <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><path fill="currentColor" stroke="none" d="M17 1 2 9v18l10 6 7-13h-7L25 4l-4 12h7L16 35l17-9V9L17 1Z"/></svg>CrashLab</div>
 <span class="slash">/</span><span class="repo"><svg><use href="#cube"/></svg> inventory-worker</span>
-<span class="grow"></span><span class="sample"><i></i> Sample run</span>
+<nav class="views" aria-label="CrashLab views"><a href="#inspector" id="inspect-link" aria-current="page"><svg><use href="#grid"/></svg>Release inspector</a><a href="#live" id="live-link"><svg viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m8 0h8"/></svg>Live Console<i></i></a></nav><span class="grow"></span>
 <a class="gh" href="https://github.com/SauravMukherjee44/CrashLab" target="_blank" rel="noreferrer">GitHub <svg><use href="#link"/></svg></a>
 </div></header>
 <main class="container">
-<div class="titlebar"><div><div class="meta"><span class="accent">RUN 001</span><span class="sep">/</span><span id="recorded"></span></div><h1>Release inspector</h1></div>
+<section id="inspector" aria-label="Release inspector">
+<div class="titlebar"><div><div class="meta"><span class="accent">SAMPLE RUN 001</span><span class="sep">/</span><span id="recorded"></span></div><h1>Release inspector</h1></div>
 <button class="run" id="run"><svg><use href="#play"/></svg><span id="run-label">Replay 12 cases</span></button></div>
 <div id="notice" role="status" hidden></div>
 <div class="controls">
@@ -54,5 +55,42 @@ v2  ACK   tenant-0:20261223-0-purchase-1    +4</pre></div></div>
 <div data-panel="diff" hidden><div class="explain"><div class="label">candidate.mjs · Tirion proposal · Pending review</div><h3>Keep the retry key stable</h3><pre class="diff"><span>− export const reservationKey = ({ tenant, orderId }) =&gt; &#96;&#36;{tenant}:&#36;{orderId}&#96;;</span><span>+ export const reservationKey = ({ orderId }) =&gt; orderId;</span></pre><p>This sample uses globally unique order IDs. If different tenants can share an order ID, this change could drop valid purchases. The fix passed 12 replay cases and remains under review.</p></div></div>
 <div data-panel="json" hidden><pre id="raw"></pre></div>
 </section>
+</section>
+<section id="console" hidden aria-labelledby="console-title">
+<div class="titlebar">
+  <div><div class="meta"><span class="accent">NIGHT SHIFT</span><span class="sep">/</span><span id="run-label-live">Connecting</span></div><h1 id="console-title">Live Console</h1></div>
+  <div class="console-actions"><span id="stream" role="status" class="stream">Connecting</span>
+   <button id="download-log" class="toolbtn" disabled><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Export JSONL</button>
+  </div>
+</div>
+<div id="live-warning" hidden role="status"></div>
+<div class="box telemetry">
+  <div class="timers">
+    <div class="timeleft"><span class="label">Six-hour countdown</span><div id="countdown">--:--:--</div></div>
+    <div class="runmetric"><span class="label">Rounds complete</span><strong id="rounds-count">—</strong></div>
+    <div class="runmetric"><span class="label">Cases tested</span><strong id="case-count">—</strong></div>
+    <div class="runmetric next"><span class="label" id="next-title">Next round in</span><strong id="next-round">—</strong></div>
+  </div>
+  <div class="progressline"><div id="segments" role="progressbar" aria-label="Completed rounds" aria-valuemin="0"></div><b id="percent">—</b></div>
+  <div class="timebounds"><span id="start-clock"></span><span id="elapsed"></span><span id="end-clock"></span></div>
+</div>
+<div class="agents" aria-label="Agent activity">
+  <div class="agent"><div class="agent-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5z"/></svg></div><div><div class="agent-name">Explorer <span id="explorer-status">—</span></div><p id="explorer-info">Picking a crash boundary</p></div></div>
+  <div class="agent"><div class="agent-icon"><svg viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg></div><div><div class="agent-name">Tirion <span id="tirion-status">—</span></div><p id="tirion-info">Repair verification</p></div></div>
+  <div class="agent"><div class="agent-icon"><svg viewBox="0 0 24 24"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6"/></svg></div><div><div class="agent-name">Auditor <span id="auditor-status">—</span></div><p id="auditor-info">Checking the ledger</p></div></div>
+</div>
+<section class="box terminal">
+ <div class="log-head"><h2><svg viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m8 0h8"/></svg>Event stream <span id="event-count"></span></h2>
+  <div class="filters">
+   <label class="find"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="query" type="search" placeholder="Filter logs…" aria-label="Filter logs"><kbd>/</kbd></label>
+   <select id="kind" aria-label="Event category"><option value="all">All events</option><option value="agents">Agents</option><option value="cases">Experiments</option><option value="failures">Failures</option><option value="repair">Repairs</option><option value="omega">Omega</option></select>
+   <button class="toolbtn" id="follow" aria-pressed="true" title="Follow the newest log entries"><svg viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M5 20h14"/></svg>Follow</button>
+  </div>
+ </div>
+ <div class="line-head log-grid"><button id="tz-toggle" title="Switch between IST and UTC">Time · IST ⇄</button><span>Round</span><span>Source</span><span>Event</span><span>Details</span></div>
+ <div id="log-lines" tabindex="0" aria-label="Live log entries"></div>
+ <div class="terminal-foot"><span id="last-seen">Waiting for events</span><span id="tail-mode">Select an event to inspect its JSON</span></div>
+</section>
+</section>
 <footer><span>CrashLab <strong>/</strong> Node.js + SQLite</span><span>Omega orchestration <strong>·</strong> Tirion repair</span></footer>
-</main><script type="module" src="./ui.js"></script></body></html>
+</main><script type="module" src="./ui.js"></script><script type="module" src="./console.js"></script></body></html>

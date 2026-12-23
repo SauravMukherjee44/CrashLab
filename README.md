@@ -63,6 +63,20 @@ To isolate the smallest reproducer for a specific order, replace ROUND below wit
 node reduce.mjs < ROUND/afterCommit-baseline-candidate/result.json
 ```
 
+## Watch the live console
+
+With the shift already running, start the **web server** in a second terminal from the repository root. Point it at the same directory you passed to `--dir`.
+
+```sh
+CRASHLAB_LIVE_DIR="$PWD/.crashlab/night" npm start
+```
+
+Open [Live Console](http://127.0.0.1:4173/#live). The server reads completed JSONL lines once a second and sends updates over a local event stream. It checks the coordinator process using the shift lock. Without a configured directory it displays the newest timestamped log in `runs/` with unknown worker status and the default Night Shift schedule.
+
+The countdown targets six hours from the recorded start. The bar counts completed rounds. Check the first and last event timestamps to verify the recorded duration. Agent badges reflect the latest round's milestones. The repair step can recheck a proposal from an earlier round.
+
+Press `/` to search, choose **Failures** for failed cases, or open any event to inspect its JSON. **Follow** controls scrolling only. Click the time heading to switch between IST and UTC. **Export JSONL** saves all console events with a restricted set of fields. Raw prompts, model output, paths and private session data stay out of the stream. Opening and closing the console leaves the shift untouched.
+
 ## Build and review
 
 Tirion authored the worker, experiments, agents, verification code and tests. Codex assisted with design, prompts, setup, integration checks, testing, interface design, implementation and documentation. The live provider for this build was ChatGPT through Tirion. Omega runs the orchestration and checkpoint logic. The design uses the [Omega crash-safe workflow recipe](https://github.com/future-agi/omega/tree/main/examples/cookbook/39-crash-safe-workflow) as an API reference.
