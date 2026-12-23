@@ -1,0 +1,54 @@
+# CrashLab
+
+**Both versions pass. The handoff fails.**
+
+Can we deploy or roll back while a job is in flight? CrashLab checks a business rule across a worker upgrade. Every order must reserve its requested quantity once, and a second valid purchase must still succeed. It measures actual SQLite rows after each experiment.
+
+This local sample uses globally unique order IDs and synthetic inventory. A candidate refactor changes the reservation key from the order ID to a tenant-prefixed ID. Each version recognizes its own retries. When the worker changes between deliveries, the keys disagree. The experiment runs in separate Node processes with real SIGKILL failures. It never calls a commerce API.
+
+## Try it locally
+
+Use macOS or Linux with Node.js 22.18+ and npm. Run from the repository root. Install [Tirion](https://www.tirioncode.com/reference/getting-started/install/) and configure a model for live runs. The CLI must work noninteractively on your PATH. This can consume provider quota. Only use trusted local candidate modules. They execute as your user. Live diagnosis sends bounded sample module text and synthetic audit data to your configured model.
+
+```sh
+npm ci
+npm test
+node shift.mjs --dir .crashlab/my-review --rounds 1 --interval 0
+```
+
+For a diagnostic without model calls, prefix the shift command with `CRASHLAB_MODEL=offline` and use a new directory. Offline mode exercises the same worker and ledger. It skips model-generated proposals and uses deterministic role responses. The test suite covers a compatible key, duplicate effects, lost purchases, and case reuse.
+
+For a trusted replacement implementation, pass `--candidate ./my-version.mjs`. Export a synchronous `reservationKey({ tenant, orderId, quantity })` that returns a string. Preserve the exact input files for a resumed run. Use a fresh directory for a changed candidate. The current adapter is specific to this order-reservation interface.
+
+## What the agents do
+
+1. Omega's Explorer uses Tirion to prioritize a boundary from the previous round's results. Every round still covers all three boundaries and all four version pairs.
+2. An Omega tool invokes the worker, records the process exits and audits both purchases. Each case has a fresh database. The three cases are termination before a write, termination after commit before acknowledgement, and an acknowledged message redelivered anyway.
+3. The repair step asks Tirion for a proposal once per campaign. Only a narrowly recognized stable order-ID key can be materialized from a trusted template. No arbitrary generated code is executed. The proposed module is replayed in a separate directory against the same inputs. This repair assumes global order-ID uniqueness. Tenant-local IDs would require a different migration.
+4. The Auditor receives measured counts and the proposal outcome. If a model call fails, the run logs a fallback. The ledger decides whether each experiment passed. No automated merge is implemented. A proposal still needs review and an external SonarQube check.
+
+## Reproduce, interrupt and resume
+
+```sh
+node replay.mjs --seed 20261223 --round 0 --candidate ./candidate.mjs
+```
+
+The replay seed is the round's recorded seed. The round argument is zero-based. Each run uses fresh temporary storage. A reproduced defect is an experiment result, so check the returned failed IDs.
+
+For a separate recovery test, run the one-round command with a fresh directory. Stop the coordinator while workers are executing and repeat that exact command. Omega persists each superstep using atomic rename. A partially completed tool step can re-enter, which is why Omega warns about its tool journal. A separate result file per case prevents finished experiments being run again. An interrupted case may start over with a clean ledger. A completed round is skipped. A crash during the one-time model proposal can leave it pending for manual review.
+
+## Unattended campaign
+
+```sh
+CRASHLAB_PUBLIC_LOG=1 node shift.mjs --dir .crashlab/night --rounds 73 --interval 300
+```
+
+The schedule runs from round 1 at startup to round 73 six hours later. Seeds vary order quantities, delivery counts, tenants and retry order. Let it finish uninterrupted on a powered, awake machine. Run the recovery demonstration in a separate directory.
+
+The timestamped public log is written to `runs/<run-id>.jsonl`. Without the environment flag it stays under the run directory. Local evidence lives in `<dir>/runs/<run-id>/round-NNN/`. Inspect `evidence.json`, `repair.json`, `repair-verification/evidence.json`, and `done.json`. Keep local state and session exports out of version control.
+
+## Build and review
+
+Tirion authored the worker, experiments, agents, verification code and tests. Codex assisted with design, prompts, setup, integration checks, testing and documentation. The live provider for this build was ChatGPT through Tirion. Omega runs the orchestration and checkpoint logic. The design uses the [Omega crash-safe workflow recipe](https://github.com/future-agi/omega/tree/main/examples/cookbook/39-crash-safe-workflow) as an API reference.
+
+SonarQube Cloud is a separate release check. This local build has no verified cloud gate. Before releasing, connect the repository and check the unchanged event gate on main. Experiment results apply only to the tested schedules and sample modules.
