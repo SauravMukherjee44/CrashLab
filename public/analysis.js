@@ -26,6 +26,8 @@ function scenario(test, suite) {
     details.append(element('dt', label), element('dd', value));
   }
   card.append(details);
+  const outcome = suite.execution?.cases.find((item) => item.id === test.id);
+  if (outcome) card.append(observed(outcome));
   return card;
 }
 function download(filename, content, type) {
@@ -36,7 +38,143 @@ function download(filename, content, type) {
   anchor.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-function render(suite) {
+function observed(outcome) {
+  const block = element('div', '');
+  block.className = 'observed';
+  block.dataset.state = outcome.status;
+  const label = {
+    passed: '✓ Passed',
+    failed: '× Assertion failed',
+    error: 'Runner error',
+    skipped: 'Skipped',
+    unknown: 'No result',
+  };
+  block.append(element('strong', label[outcome.status]));
+  if (outcome.detail) {
+    const summary =
+      outcome.detail.split('\n').find((line) => line.includes('AssertionError')) ||
+      outcome.detail.split('\n')[0];
+    block.append(element('p', summary));
+    const details = element('details', '');
+    details.append(element('summary', 'See assertion and trace'), element('pre', outcome.detail));
+    details.open = outcome.status === 'failed';
+    block.append(details);
+  }
+  return block;
+}
+function coverage(suite) {
+  const whole = suite.scope === 'repository';
+  const count = suite.files.length;
+  el('reach-title').textContent = whole
+    ? count +
+      ' of ' +
+      suite.total +
+      ' files reviewed · ' +
+      suite.batches +
+      ' analysis ' +
+      (suite.batches === 1 ? 'batch' : 'batches')
+    : count + ' selected files reviewed';
+  const body = el('reach-body');
+  body.replaceChildren();
+  if (whole)
+    body.append(
+      element(
+        'p',
+        'Only supported text files are analyzed. Sensitive patterns, blank lines and lines over 420 characters are filtered. Dependencies, build outputs, links and files over 512 KiB are excluded.',
+      ),
+    );
+  for (const [i, map] of (suite.maps || []).entries()) {
+    body.append(element('p', 'Batch ' + (i + 1) + ' · ' + map.summary));
+    for (const target of map.targets) {
+      const row = element('p', '');
+      row.append(link(suite.repo, suite.sha, target.path, target.line), ' · Hypothesis · ' + target.reason);
+      body.append(row);
+    }
+  }
+  body.append(element('pre', suite.files.map((f) => f.path + '   ' + f.lines + ' lines').join('\n')));
+}
+function storeSuite(suite) {
+  try {
+    sessionStorage.setItem(storage, JSON.stringify(suite));
+  } catch {
+    /* The current result remains on screen. */
+  }
+}
+function sandboxPanel(suite, request) {
+  const result = suite.execution;
+  const action = el('execute');
+  const title = el('sand-title');
+  const hint = el('sand-hint');
+  const expired = Date.now() >= suite.expires;
+  action.hidden = !suite.runner || expired;
+  el('output').hidden = !result;
+  el('output').open = result?.status === 'incomplete';
+  el('sand-log').textContent = result?.log || 'No output received.';
+  el('code-state').textContent = result
+    ? 'Generated file used for this sandbox run. Review before adding it to your project.'
+    : 'Unexecuted draft. Review the code and imports before running it.';
+  el('sand-action').textContent = result ? 'Run again' : 'Run in sandbox';
+  title.closest('.sandbox').dataset.state = result?.status || 'ready';
+  title.textContent = suite.runner ? suite.runner + ' · Ready to test' : 'Download for local review';
+  hint.textContent = suite.runner
+    ? 'Runs this suite and eligible repository files in Docker. Offline · standard library only · 20s limit. Review the code below first.'
+    : 'The sandbox supports node:test and Python unittest. Other suites can be downloaded. Regenerate older drafts to enable execution.';
+  if (result) {
+    const state = { passed: 'Passed', failed: 'Assertion failed', incomplete: 'Run incomplete' };
+    title.textContent =
+      state[result.status] + ' · ' + result.passed + ' of ' + suite.tests.length + ' passed';
+    hint.textContent =
+      result.runner +
+      ' · ' +
+      (result.duration / 1000).toFixed(2) +
+      's · ' +
+      new Date(result.ranAt).toLocaleTimeString() +
+      ' · ' +
+      explain(result);
+  }
+  if (expired) hint.textContent += ' Generate again to renew this sandbox session.';
+  action.onclick = async () => {
+    el('sand-action').textContent = 'Running…';
+    const { repo, sha, ticket } = suite;
+    const run = await request(
+      'sandbox',
+      { repo, sha, ticket, execute: true },
+      'Loading pinned files and starting the isolated runner…',
+    );
+    if (run) {
+      suite.execution = run;
+      suite.status = run.status;
+      storeSuite(suite);
+    }
+    render(suite, request);
+  };
+}
+function explain(result) {
+  if (result.status === 'passed') return 'All named checks met their expectations.';
+  if (result.status === 'failed')
+    return 'Compare the trace with the recovery contract. Check the generated assumptions before filing a bug.';
+  if (/MODULE_NOT_FOUND|ModuleNotFoundError|Cannot find (?:module|package)/i.test(result.log))
+    return 'Missing dependency. The offline runner does not install packages.';
+  if (result.exit === null) return result.log;
+  return 'Some checks did not finish cleanly. Inspect the runner output.';
+}
+async function poll(job, repo) {
+  try {
+    const response = await fetch('/api/repo/progress', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CrashLab': 'repository' },
+      body: JSON.stringify({ repo, job }),
+    });
+    const { stage } = await response.json();
+    if (stage && el('ai-progress').dataset.job === job) el('ai-stage').textContent = stage;
+  } catch {
+    /* The generation request owns errors. */
+  }
+}
+
+function render(suite, request) {
+  coverage(suite);
+  sandboxPanel(suite, request);
   el('analysis-setup').hidden = true;
   el('analysis-result').hidden = false;
   el('ai-meta').textContent = 'Tirion · ' + suite.sha.slice(0, 8) + ' · ' + suite.framework;
@@ -57,7 +195,7 @@ function render(suite) {
   el('ai-export').onclick = () =>
     download(
       'crashlab-' + suite.sha.slice(0, 8) + '.json',
-      JSON.stringify(suite, null, 2),
+      JSON.stringify(suite, (key, value) => (key === 'ticket' ? undefined : value), 2),
       'application/json',
     );
   el('ai-copy').onclick = async () => {
@@ -72,7 +210,10 @@ function render(suite) {
     }, 2200);
   };
 }
-function startTimer() {
+function startTimer(job, repo) {
+  el('ai-stage').textContent = 'Reading the pinned revision';
+  el('ai-progress').dataset.job = job;
+  const statusTimer = setInterval(() => poll(job, repo), 2500);
   const start = Date.now();
   el('ai-progress').hidden = false;
   if (!el('repository').hidden) el('ai-progress').scrollIntoView({ block: 'nearest' });
@@ -82,6 +223,8 @@ function startTimer() {
   }, 1000);
   return () => {
     clearInterval(timer);
+    clearInterval(statusTimer);
+    delete el('ai-progress').dataset.job;
     el('ai-progress').hidden = true;
   };
 }
@@ -116,7 +259,7 @@ function revisions(project, sha) {
 function displayFiles(chosen, list, remove) {
   const container = el('ai-files');
   el('private-ok').checked = false;
-  el('ai-count').textContent = chosen.length + ' / 5 files';
+  el('ai-count').textContent = chosen.length + ' selected';
   el('ai-options').replaceChildren(
     ...list.choices.filter((path) => !chosen.includes(path)).map((path) => new Option(path, path)),
   );
@@ -147,12 +290,30 @@ export function mountAnalysis(project, request, message) {
   const saved = loadSaved(repo);
   let sha = saved?.sha || project.commits[0].sha;
   let list = project.analysis ?? { selected: [], choices: [] };
-  let chosen = saved ? saved.files.map((f) => f.path) : [...list.selected];
-  const refresh = () =>
+  let whole = !saved || saved.scope === 'repository';
+  function setScope(value) {
+    whole = value;
+    el('scope-all').setAttribute('aria-pressed', String(value));
+    el('scope-focus').setAttribute('aria-pressed', String(!value));
+    el('scope-count').textContent = list.total
+      ? list.total + ' eligible files in the GitHub tree'
+      : 'All supported source files';
+    el('picked').hidden = value;
+    el('private-ok').checked = false;
+    el('sharing').textContent = value
+      ? 'Generate sends filtered code from all eligible files to your model in up to 8 batches, plus synthesis. Usage may incur charges. Choose selected files for sensitive projects.'
+      : 'Generate sends excerpts from your selection to the model. Exclude sensitive files. Usage may incur charges.';
+  }
+  el('scope-all').onclick = () => setScope(true);
+  el('scope-focus').onclick = () => setScope(false);
+  let chosen = saved && !whole ? saved.files.map((f) => f.path) : [...list.selected];
+  const refresh = () => {
+    setScope(whole);
     displayFiles(chosen, list, (path) => {
       chosen = chosen.filter((file) => file !== path);
       refresh();
     });
+  };
   const setup = () => {
     el('analysis-setup').hidden = false;
     el('analysis-result').hidden = true;
@@ -179,7 +340,7 @@ export function mountAnalysis(project, request, message) {
     event.preventDefault();
     const input = el('ai-path');
     const path = input.value.trim();
-    if (chosen.length >= 5) return message('Remove a file to make room for another.', true);
+    if (chosen.length >= 25) return message('Use Whole repository for a larger analysis.', true);
     if (!path || chosen.includes(path)) return message('Enter a new source file path.', true);
     input.value = '';
     chosen.push(path);
@@ -215,26 +376,26 @@ export function mountAnalysis(project, request, message) {
   el('ai-sha').onchange = () =>
     changeRevision(el('ai-sha').value.trim()).catch(() => message('Unable to read commit.', true));
   async function generate() {
-    if (!chosen.length || !sha) return message('Choose a revision and at least one source file.', true);
+    if ((!whole && !chosen.length) || !sha)
+      return message('Choose a revision and at least one source file.', true);
     if (project.private && !el('private-ok').checked)
       return message('Confirm permission to share private source with Tirion.', true);
-    const done = startTimer();
+    const job = crypto.randomUUID();
+    const done = startTimer(job, repo);
     try {
       const input = {
         repo,
         sha,
-        paths: chosen,
+        job,
+        scope: whole ? 'repository' : 'selected',
+        paths: whole ? undefined : chosen,
         consent: true,
         privateConsent: project.private && el('private-ok').checked,
       };
       const result = await request('generate', input, '');
       if (!result) return;
-      render(result);
-      try {
-        sessionStorage.setItem(storage, JSON.stringify(result));
-      } catch {
-        /* Keep the rendered result in memory. */
-      }
+      render(result, request);
+      storeSuite(result);
       if (!el('repository').hidden) el('tools').scrollIntoView({ block: 'start' });
     } finally {
       done();
@@ -242,6 +403,6 @@ export function mountAnalysis(project, request, message) {
   }
   el('generate').onclick = () =>
     generate().catch(() => message('Generation failed. Check the selected files.', true));
-  if (saved) render(saved);
+  if (saved) render(saved, request);
   else setup();
 }

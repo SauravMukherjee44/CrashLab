@@ -2,28 +2,35 @@
 
 [![Quality gate](https://sonarcloud.io/api/project_badges/measure?project=SauravMukherjee44_CrashLab&metric=alert_status)](https://sonarcloud.io/project/overview?id=SauravMukherjee44_CrashLab)
 
-**Turn a GitHub revision into recovery tests.**
+**Turn a GitHub revision into recovery tests and run them in a disposable container.**
 
-Connect a GitHub repository and pick a commit. CrashLab suggests implementation files, an existing test and a manifest. Tirion uses excerpts to propose realistic interruptions and write tests in the project's own language. Each scenario links to evidence in the pinned commit and names the behavior the test should check.
+CrashLab reads a pinned commit, maps the code with Tirion and generates a focused set of local interruption tests. A scenario links to the relevant line on GitHub. After a run, compare the proposed recovery behavior with the observed test result, assertion diff and trace.
 
-## Generate tests with Tirion
+## Get started
 
-1. Use Node.js 22.18+ and npm on macOS or Linux. Install [Tirion](https://www.tirioncode.com/reference/getting-started/install/) and configure a model that works in headless ask mode. Set `CRASHLAB_TIRION` to the absolute executable path if it is outside the supported installation directories.
-2. Run `npm ci` and `npm start`. Open [Connect repo](http://127.0.0.1:4173/#repo). Enter a GitHub URL or `owner/repo`. Reading public GitHub metadata needs no sign-in.
-3. Select a revision under **Tirion analysis**. Review the proposed files. **Customize files** lets you remove irrelevant files or add a specific repository path. Include the code that owns the operation and, if available, a test showing how to invoke it.
-4. **Generate crash tests** sends selected excerpts to the configured model. Review the scenarios, linked lines and assertions. Download the test file or export the JSON report with commit, source references and generated code.
-5. Review the proposed path, imports, dependencies, side effects and assertions before placing the file in an isolated checkout of the pinned revision. Run your usual test runner there. The UI labels drafts as unexecuted. A proposed failure mode is a hypothesis until tested.
+1. Use Node.js 22.18+ and npm on macOS or Linux. Install [Tirion](https://www.tirioncode.com/reference/getting-started/install/) with a model configured for headless ask mode. Set `CRASHLAB_TIRION` to the absolute executable path if needed.
+2. Run `npm ci`. For test execution, start a local Docker engine with a Unix socket and run `npm run sandbox:setup` once to pull the pinned Node and Python images. Analysis and export work without Docker.
+3. Run `npm start`. Open [Connect repo](http://127.0.0.1:4173/#repo), enter a GitHub URL or `owner/repo`, then pick a revision. Public repositories need no GitHub login.
+4. Choose **Whole repository** for a broad review or **Selected files** to focus on one workflow. **Generate crash tests** sends filtered code to your configured model. Inspect the file counts, batch summaries, scenarios, imports and assertions.
+5. Choose **Run in sandbox** to execute a supported suite. Open **Runner output** for diagnostics. Download the test file or export the report JSON. Reruns create a fresh container each time. If a session expires or the server restarts, generate a new suite.
 
-For example, on CrashLab's own repo, select `live.mjs`, `live.test.mjs` and `package.json` to target recovery after interrupted event-log writes. On a retry library, select its sync and async implementations and tests to target timeout, retry exhaustion and cancellation.
+For a concrete example, try CrashLab itself. Its event reader should ignore a partial final log line until the newline arrives and preserve later valid events after a damaged line. Select `live.mjs` and `live.test.mjs` to focus on this behavior.
 
-### Scope and data handling
+## What gets analyzed
 
-- The reader recognizes many common source formats including JavaScript, TypeScript, Python, Go, Java, Rust, Ruby, PHP, Swift and C#. Repositories without supported application code or with insufficient context may need different files. There is no guarantee of a runnable suite for every repository.
-- Selection uses file names and paths. The model sees numbered excerpts from up to five files of at most 128 KB each. Implementation excerpts are limited to 6,500 characters each, supporting files to 2,800. A large or truncated directory listing can require manual path entry. No full-repository coverage is implied.
-- Requests use the existing local Tirion configuration. CrashLab starts a short-lived ask-mode session in a temporary directory, disables tools and subagents, and passes source as data on standard input. GitHub credentials are excluded from the CLI environment. No repository code or generated test is executed by this flow. Model calls may consume quota. Tirion or the configured provider may retain request data.
-- Common sensitive paths and lines are filtered heuristically. This cannot guarantee secret removal. Choose only files you are authorized to share and avoid sensitive code. Private repositories require an additional explicit confirmation before generation. No generation happens just by connecting.
-- CrashLab validates the response shape, test IDs and source line references. It displays code as text and keeps the latest draft in browser session storage. Disconnect clears this tab's saved results. Invalid or unavailable responses produce an error instead of a sample.
-- The reservation replay and the Night Shift worker remain separate. No run is scheduled by analyzing a GitHub repository.
+- Repository mode downloads a GitHub archive for the selected SHA, reads regular files in memory and skips links, unsupported formats, binary files, common sensitive paths, vendor directories and build artifacts. Recognized formats include JavaScript, TypeScript, Python, Go, Java, Rust, Ruby, PHP, Swift and C#. Each eligible file can be up to 512 KiB. Archive limits are 16 MiB compressed, 64 MiB expanded, 50,000 entries and 8 MiB eligible text.
+- Every eligible nonblank line up to 420 characters passes through a sensitive-pattern filter. Filtered lines retain their original numbers. One batch goes directly to test generation. For larger revisions Tirion maps each batch, then synthesizes a suite using the summaries, cited source windows and manifest context. The budget is eight batches of about 125,000 serialized characters each plus synthesis. Oversized reviews stop with a scope error. A review does not imply branch coverage or exhaustive understanding.
+- Selected mode reads up to 25 specific paths through GitHub's contents API. Each excerpt includes up to 180 lines and 6,500 implementation characters or 2,800 supporting characters. Large trees may require manual path entry.
+- The local CLI runs in a temporary directory with tools and subagents disabled. No GitHub credentials are forwarded to Tirion. Model calls may consume quota. The provider may retain request data. Filtering can miss secrets. Only share authorized code. Private repositories require extra confirmation. Connecting alone sends no code to Tirion.
+
+## Sandbox and evidence
+
+- The server holds up to eight generated runnable suites for 30 minutes. The execution request must match a server-issued ticket, repository and revision. The client cannot choose a command or supply replacement code. The runner downloads the same revision and sends eligible original files and the generated suite via standard input. In selected mode this still includes eligible files outside the model selection so imports can resolve.
+- The [Docker runner](https://docs.docker.com/reference/cli/docker/container/run/) uses a pinned local image, non-root user, no network, no host mounts, a read-only root, a 32 MiB temporary workspace, dropped capabilities and no new privileges. It limits execution to 20 seconds, 256 MiB memory, one CPU, 48 processes and 128 KiB per output stream. There is no host execution fallback.
+- Node 24 runs `node:test`. Python 3.13 runs `unittest`. Both use built-in libraries without dependency installation. Missing packages, unsupported build steps, timeouts and skipped checks may leave a run incomplete. Other frameworks are available for download and manual review. Verify the generated assumptions before treating any assertion failure as an application bug.
+- Containers share the engine's kernel. Use a dedicated, patched local engine and review code before executing. Repository code can affect its own output. Treat results as diagnostics. Inspect logs for sensitive values before sharing. Disconnect clears this tab's saved project and report. No new Night Shift is scheduled.
+
+Run `npm test` for offline checks and `CRASHLAB_DOCKER_TESTS=1 npm test` to include both container runners.
 
 ## Optional reservation replay
 

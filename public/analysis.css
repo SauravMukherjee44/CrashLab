@@ -349,3 +349,140 @@
     grid-column: 1/-1;
   }
 }
+
+.scope {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 14px 0 20px;
+}
+.scope button,
+.sand-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.scope button {
+  padding: 15px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #16161a;
+  text-align: left;
+  font-weight: 550;
+  line-height: 1.5;
+  font-size: 14px;
+}
+.scope button[aria-pressed='true'] {
+  border-color: #b66033;
+  background: #291d17;
+  color: #ffab80;
+}
+.scope small {
+  display: block;
+  color: var(--soft);
+  font-weight: 400;
+  font-size: 12px;
+}
+.scope svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+.scope button:hover {
+  border-color: var(--hot);
+}
+.sandbox {
+  padding: 20px;
+  margin: 16px 0 20px;
+  background: linear-gradient(120deg, #1b1b21, #141417);
+}
+.sand-row {
+  justify-content: space-between;
+}
+.sand-row .primary {
+  flex: none;
+}
+#repository .sand-row p {
+  font-size: 13px;
+  margin: 6px 0 0;
+}
+#repository .sandbox[data-state='passed'] {
+  border-color: #285945;
+  background: #101c19;
+}
+#repository [data-state='passed'] h3,
+.scenario [data-state='passed'] {
+  color: var(--green);
+}
+#repository .sandbox[data-state='failed'] {
+  border-color: #673637;
+  background: #241717;
+}
+#repository [data-state='failed'] h3,
+.scenario [data-state='failed'],
+.scenario [data-state='error'] {
+  color: #ff9386;
+}
+#output summary,
+#reach summary,
+#ai-cards summary {
+  font-size: 13px;
+  color: #ffab80;
+  cursor: pointer;
+}
+#output,
+#ai-cards details {
+  margin-top: 16px;
+}
+#repository .sandbox pre,
+#repository .scenario pre,
+#reach pre {
+  margin: 12px 0 0;
+  background: #0c0c0f;
+  border-radius: 6px;
+  padding: 14px;
+  white-space: pre-wrap;
+  overflow: auto;
+  max-height: 320px;
+  font: 12px/1.65 var(--mono);
+  color: #dddde4;
+}
+#reach-body p {
+  font-size: 13px;
+  margin: 12px 0;
+}
+#ai-cards article {
+  min-width: 0;
+}
+#ai-cards .observed {
+  margin: 18px 0 0;
+  display: block;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  line-height: 1.6;
+}
+#repository .observed p {
+  font: 13px/1.55 var(--body, system-ui);
+  margin: 5px 0 0;
+}
+@media (max-width: 620px) {
+  .scope {
+    gap: 8px;
+  }
+  .scope button {
+    padding: 10px;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .sand-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .sand-row button {
+    justify-content: center;
+  }
+  .sandbox {
+    padding: 16px;
+  }
+}

@@ -1,3 +1,4 @@
+import { executeSuite, register } from './sandbox.mjs';
 import { generateSuite, sourceIndex, pinnedSha as checkSha } from './discovery.mjs';
 import { Worker } from 'node:worker_threads';
 import { github, parseRepo, RepoError } from './github.mjs';
@@ -167,7 +168,7 @@ async function body(req) {
   req.setEncoding('utf8');
   for await (const chunk of req) {
     content += chunk;
-    if (content.length > 4096) throw new RepoError('Request too large.', 413);
+    if (content.length > 8192) throw new RepoError('Request too large.', 413);
   }
   let data;
   try {
@@ -191,6 +192,19 @@ async function runRepository(input) {
   }
 }
 
+const progress = new Map();
+async function generate(input) {
+  const job = input.job;
+  if (progress.has(job)) throw new RepoError('Analysis already running.', 409);
+  const update = (label) => progress.set(job, label);
+  update('Reading the pinned revision');
+  try {
+    return register(await generateSuite(input, github, undefined, undefined, update));
+  } finally {
+    progress.delete(job);
+  }
+}
+
 async function dispatch(url, input) {
   switch (url) {
     case '/api/repo/inspect':
@@ -200,7 +214,11 @@ async function dispatch(url, input) {
     case '/api/repo/sources':
       return listFiles(parseRepo(input.repo), checkSha(input.sha), github);
     case '/api/repo/generate':
-      return generateSuite(input);
+      return generate(input);
+    case '/api/repo/progress':
+      return { stage: progress.get(input.job) ?? '' };
+    case '/api/repo/sandbox':
+      return executeSuite(input);
     default:
       throw new RepoError('Unknown operation.', 404);
   }

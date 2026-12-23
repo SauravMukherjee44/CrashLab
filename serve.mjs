@@ -31,7 +31,7 @@ const server = createServer(async (req, res) => {
   try {
     if (!hosts.has(req.headers.host)) return send(403, 'Invalid Host');
     if (req.headers.origin !== undefined && req.headers.origin !== `http://${req.headers.host}`) return send(403, 'Forbidden');
-    if (req.method === 'POST' && ['/api/repo/inspect','/api/repo/run','/api/repo/sources','/api/repo/generate'].includes(req.url)) return await repositoryRoute(req, send);
+    if (req.method === 'POST' && ['/api/repo/inspect','/api/repo/run','/api/repo/sources','/api/repo/generate','/api/repo/sandbox','/api/repo/progress'].includes(req.url)) return await repositoryRoute(req, send);
     if (req.method === 'GET' && req.url === '/api/live') return serveLive(req, res);
     if (req.method === 'GET' && files.has(req.url)) {
       const [name, type] = files.get(req.url);
