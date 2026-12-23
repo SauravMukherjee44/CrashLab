@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark"><title>CrashLab • Release inspector</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ff7040'/%3E%3Cpath d='M19 3 6 19h9l-2 10 13-16h-9z' fill='%23101418'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="./ui.css"><link rel="stylesheet" href="./console.css"></head>
+<meta name="color-scheme" content="dark"><title>CrashLab • Release report</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2036%2032%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cpath%20fill%3D%22%23ff793e%22%20stroke%3D%22none%22%20d%3D%22M4%200h4v4H4zm24%200h4v4h-4zM8%204h4v4h12V4h4v4h4v4h4v12h-4v4h-5v4h-5v-4h-8v4H9v-4H4v-4H0V12h4V8h4Z%22/%3E%3Cpath%20fill%3D%22%23100e0e%22%20stroke%3D%22none%22%20d%3D%22M6%2013h3v3h3v-3h3v3h-3v3h3v3h-3v-3H9v3H6v-3h3v-3H6zm16%200h6v9h-6z%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./console.css"><link rel="stylesheet" href="./ui.css"></head>
 <body>
 <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
 <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 22V12M7.5 4.5l9 5"/></symbol>
@@ -13,48 +13,144 @@
 <symbol id="link" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
 <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l13-8z"/></symbol>
 <symbol id="flow" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
-<symbol id="commit" viewBox="0 0 24 24"><path d="M2 12h5m10 0h5"/><circle cx="12" cy="12" r="5"/></symbol>
 <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+<symbol id="report" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7zM14 2v6h5M8 12h8m-8 4h5"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M6 8v8m0 0c0-5 12 0 12-7"/></symbol>
+<symbol id="diff-icon" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-14-4 18"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
+<symbol id="ok" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="retry" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></symbol>
+<symbol id="spark" viewBox="0 0 24 24"><path d="m10 4 2.5 7L19 13l-6.5 2L10 22l-2.5-7L1 13l6.5-2ZM19 1v6m-3-3h6"/></symbol>
 </svg>
 <header><div class="container nav">
-<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><path fill="currentColor" stroke="none" d="M17 1 2 9v18l10 6 7-13h-7L25 4l-4 12h7L16 35l17-9V9L17 1Z"/></svg>CrashLab</div>
-<span class="slash">/</span><span class="repo"><svg><use href="#cube"/></svg> inventory-worker</span>
-<nav class="views" aria-label="CrashLab views"><a href="#inspector" id="inspect-link" aria-current="page"><svg><use href="#grid"/></svg>Release inspector</a><a href="#live" id="live-link"><svg viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m8 0h8"/></svg>Live Console<i></i></a></nav><span class="grow"></span>
-<a class="gh" href="https://github.com/SauravMukherjee44/CrashLab" target="_blank" rel="noreferrer">GitHub <svg><use href="#link"/></svg></a>
+<a class="brand" href="#inspector" aria-label="CrashLab home"><svg viewBox="0 0 36 32" aria-hidden="true"><path fill="currentColor" stroke="none" d="M4 0h4v4H4zm24 0h4v4h-4zM8 4h4v4h12V4h4v4h4v4h4v12h-4v4h-5v4h-5v-4h-8v4H9v-4H4v-4H0V12h4V8h4Z"/><path fill="#100e0e" stroke="none" d="M6 13h3v3h3v-3h3v3h-3v3h3v3h-3v-3H9v3H6v-3h3v-3H6zm16 0h6v9h-6z"/></svg>CrashLab</a>
+<nav class="views" aria-label="CrashLab views"><a href="#inspector" id="inspect-link" aria-current="page"><svg><use href="#report"/></svg>Release report</a><a href="#live" id="live-link"><svg viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m8 0h8"/></svg>Live Console<i></i></a></nav>
+<a class="gh" href="https://github.com/SauravMukherjee44/CrashLab" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 1a11.2 11.2 0 0 0-3.54 21.83c.56.1.76-.24.76-.54v-2.15c-3.1.67-3.76-1.31-3.76-1.31-.51-1.3-1.24-1.64-1.24-1.64-1.01-.7.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15.99 1.71 2.61 1.22 3.25.93.1-.72.39-1.22.7-1.5-2.48-.28-5.09-1.24-5.09-5.53 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.14a10.74 10.74 0 0 1 5.6 0c2.14-1.44 3.07-1.14 3.07-1.14.62 1.54.23 2.68.12 2.96.71.78 1.15 1.78 1.15 3 0 4.3-2.62 5.24-5.11 5.52.4.35.76 1.03.76 2.08v3.13c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 1Z"/></svg>GitHub<svg><use href="#link"/></svg></a>
 </div></header>
 <main class="container">
-<section id="inspector" aria-label="Release inspector">
-<div class="titlebar"><div><div class="meta"><span class="accent">SAMPLE RUN 001</span><span class="sep">/</span><span id="recorded"></span></div><h1>Release inspector</h1></div>
-<button class="run" id="run"><svg><use href="#play"/></svg><span id="run-label">Replay 12 cases</span></button></div>
+<section id="inspector" aria-labelledby="report-title">
+<div class="hero">
+<div class="intro">
+<div class="kicker"><svg><use href="#cube"/></svg>inventory-worker <span>/</span> Sample report</div>
+<h1 id="report-title">One order.<br><em>Two reservations.</em></h1>
+<p>A customer ordered <b>4 units</b>. When a new version retried the same order, it reserved <b>4 more</b>.</p>
+<div class="actions">
+<button class="run" id="run" disabled><svg><use href="#play"/></svg><span id="run-label">Replay 12 tests</span></button>
+<button id="review"><svg><use href="#diff-icon"/></svg>Review fix<svg><use href="#arrow"/></svg></button>
+</div>
+</div>
+<svg class="shipment" viewBox="0 0 500 320" fill="none" aria-hidden="true">
+<defs>
+ <pattern id="floor" width="52" height="30" patternUnits="userSpaceOnUse"><path d="M0 15 26 0 52 15 26 30Z" stroke="#7b777a" stroke-width=".6" opacity=".45"/></pattern>
+ <radialGradient id="fade"><stop offset=".25" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <mask id="floor-mask"><ellipse cx="251" cy="166" rx="265" ry="166" fill="url(#fade)"/></mask>
+ <radialGradient id="aura"><stop stop-color="#ff5f16" stop-opacity=".27"/><stop offset="1" stop-color="#ff5f16" stop-opacity="0"/></radialGradient>
+ <linearGradient id="tape" x2=".7" y2="1"><stop stop-color="#fff1d3"/><stop offset="1" stop-color="#ffd4a9"/></linearGradient>
+ <linearGradient id="side" x2=".3" y2="1"><stop stop-color="#ff8a3d"/><stop offset="1" stop-color="#ec4a0b"/></linearGradient>
+ <linearGradient id="edge" x2="0" y2="1"><stop stop-color="#cf460d"/><stop offset="1" stop-color="#8b2108"/></linearGradient>
+ <linearGradient id="lid" x2="1" y2=".5"><stop stop-color="#ff7933"/><stop offset="1" stop-color="#ffad62"/></linearGradient>
+ <g id="parcel" stroke-width="1.15" stroke-linejoin="round">
+   <path d="M-51-22 0 6v56l-51-28Z" fill="var(--left,url(#side))" stroke="var(--rim,#ffad6e)"/>
+   <path d="M51-22 0 6v56l51-28Z" fill="var(--right,url(#edge))" stroke="var(--rim,#ff7937)"/>
+   <path d="M-51-22 0-50l51 28L0 6Z" fill="var(--top,url(#lid))" stroke="var(--rim,#ffd1a0)"/>
+   <path d="M-34-31 17-3 34-12-17-41Z" fill="var(--paper,url(#tape))"/>
+   <path d="M17-3 34-12V6l-4-1-5 6-4-1-4 5Z" fill="var(--paper,#fca65f)"/>
+   <path d="m-26-36 51 28" stroke="#472407" opacity=".5"/>
+   <g transform="matrix(1 .55 0 1 -43 6)">
+     <rect width="28" height="21" rx="1" fill="var(--paper,#ffe0b7)"/>
+     <path d="M4 5h11M4 8h19M4 12v6m3-6v6m2-6v6m4-6v6m3-6v6m2-6v6m4-6v6" stroke="#472519" stroke-width="1.5"/>
+   </g>
+   <path d="m33 36 12-7m-9 2v-9m-3 5 3-5 3 2m4 3v-9m-3 5 3-5 3 2" stroke="var(--rim,#ffb374)" stroke-width="1.6"/>
+ </g>
+ <g id="dock">
+   <path d="M-72 48 0 8l72 40v6L0 95l-72-41Z" fill="#101012" stroke="#50433c"/>
+   <path d="M-72 48 0 7l72 41L0 89Z" fill="#211b18" stroke="currentColor"/>
+   <path d="m-61 48 61 34 61-34" stroke="currentColor" stroke-opacity=".55"/>
+ </g>
+ <path id="circuit" d="M124 189 190 151h77l62-36M220 151l96 55 61 2"/>
+ <path id="plus" d="M-4 0h8M0-4v8" stroke="currentColor" stroke-width="1.2"/>
+</defs>
+<path d="M0 0h500v320H0Z" fill="url(#floor)" mask="url(#floor-mask)"/>
+<ellipse cx="360" cy="164" rx="159" ry="147" fill="url(#aura)" opacity=".7"/>
+<g stroke="#7b6860" opacity=".56" stroke-width="1">
+ <path d="m10 147 33-19 49 28m302-11 28 16 55-32m-151 147-43 24M124 83l37 21 59-34h39l54 31m-90 124-49 28-43-24M42 250l57-33"/>
+ <path d="m188 35 45 26 30-17m125 33 48-27m-35 198 67 39" stroke-dasharray="3 5"/>
+ <circle cx="124" cy="83" r="3"/><circle cx="477" cy="129" r="3"/><circle cx="223" cy="225" r="3"/>
+</g>
+<use href="#circuit" stroke="#f87938" stroke-width="6" opacity=".13"/>
+<use href="#circuit" stroke="#fc6e2b" stroke-width="1.6"/>
+<use class="packets" href="#circuit" stroke="#ffe3c3" stroke-width="2.5" stroke-dasharray="7 40"/>
+<g transform="translate(104 136)" color="#98989f">
+ <use href="#dock"/>
+ <use href="#parcel" class="source-parcel"/>
+</g>
+<g transform="translate(348 69) scale(.91)" color="#fb712f"><use href="#dock"/><use href="#parcel"/></g>
+<g transform="translate(354 211) scale(.94)" color="#fb712f"><use href="#dock"/><use href="#parcel"/></g>
+<g transform="translate(225 151)">
+ <circle r="52" fill="url(#aura)"/><circle r="24" stroke="#854124" fill="#21140f"/>
+ <path d="M2-15h9L2-3h9L-7 16l5-14h-10Z" fill="#ff833f"/>
+</g>
+<g color="#fb793b"><use href="#plus" x="63" y="74"/><use href="#plus" x="254" y="95"/><use href="#plus" x="448" y="186"/><use href="#plus" x="199" y="268"/></g>
+<g fill="#fa843b"><circle cx="422" cy="161" r="2.5"/><circle cx="161" cy="104" r="2.5"/><circle cx="174" cy="253" r="2.5"/></g>
+</svg>
+
+</div>
 <div id="notice" role="status" hidden></div>
-<div class="controls">
- <div class="group"><div class="label">Interruption point</div><div class="seg"><button data-boundary="beforeWrite">Before write</button><button data-boundary="afterCommit" aria-pressed="true">After commit</button><button data-boundary="none">After ACK</button></div></div>
- <div class="group"><div class="label">Compare results</div><div class="seg"><button data-mode="original" aria-pressed="true">Original <b>8/12</b></button><button data-mode="proposal">Tirion fix <b>12/12</b></button></div></div>
+<div class="compare" role="group" aria-label="Compare test results">
+<button class="summary original" data-mode="original" aria-pressed="true">
+<span class="card-title"><svg><use href="#branch"/></svg>Original code<span class="radio"></span></span>
+<span class="result"><strong id="original-score">—</strong> tests passed <span class="badge"><svg><use href="#cross"/></svg><span id="fail-total"></span></span></span>
+<span class="checks" id="original-bars" aria-hidden="true"></span>
+<span class="notes">Retries can reserve stock twice when versions change.</span>
+</button>
+<button class="summary proposal" data-mode="proposal" aria-pressed="false">
+<span class="card-title"><svg><use href="#spark"/></svg>Tirion’s proposed fix<span class="radio"></span></span>
+<span class="result"><strong id="proposal-score">—</strong> tests passed <span class="badge"><svg><use href="#ok"/></svg><span id="fixed-total"></span></span></span>
+<span class="checks" id="proposal-bars" aria-hidden="true"></span>
+<span class="notes">Both versions use the same order ID to catch retries.</span>
+</button>
 </div>
-<div class="main-grid">
-<section class="box matrix"><div class="bar"><h2><svg><use href="#grid"/></svg>Version matrix</h2><span id="score" class="mono"></span></div>
-<div class="matrix-in"><div class="axes"><span>First attempt</span><span>Retry →</span></div><div id="pairs"></div>
-<div class="key"><span><em>v1</em> Baseline</span><span><em>v2</em> Candidate</span></div></div></section>
-<section class="box trace" id="trace" data-status="fail"><div class="bar"><h2><svg><use href="#flow"/></svg>Execution trace</h2><span id="path"></span><span id="outcome"></span></div>
-<div class="trace-inner">
-<div class="orderline"><div><span class="mono" id="order-id"></span><span class="qty"> · <span id="quantity"></span> units</span></div><div class="orderbuttons"><button data-order="0" aria-pressed="true">Order 1</button><button data-order="1">Order 2</button></div></div>
-<div class="diagram">
-<div class="node"><div class="symbol"><svg><use href="#cube"/></svg></div><div><div class="label">First attempt</div><strong>Worker <span id="from"></span></strong><p id="first-state"></p></div></div>
-<div class="wire"><span id="signal">×</span></div>
-<div class="node"><div class="symbol"><svg><use href="#commit"/></svg></div><div><div class="label">Retry</div><strong>Worker <span id="to"></span></strong><p id="retry-state"></p></div></div>
-<div class="wire"><span>→</span></div>
-<div class="node final"><div class="symbol"><svg><use href="#stack"/></svg></div><div><div class="label">SQLite ledger</div><strong id="effect"></strong><p id="retry-count"></p></div></div>
-</div>
-<div class="reasonbar"><div class="delta"><span id="expected"></span><span class="light"> → </span><span id="actual"></span><small> units</small></div><span id="reason"></span></div>
+<section class="explore" aria-labelledby="explore-title">
+<div class="section-top"><div><h2 id="explore-title">Explore the tests</h2><p>CrashLab retries the order across versions. Select a result to inspect the retry.</p></div><button id="guide"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2c-1 .8-2 1-2 3m0 3v.1"/></svg>How it works</button></div>
+<div class="workspace">
+<section class="box matrix"><div class="bar"><h3><svg><use href="#grid"/></svg>Test results</h3><span id="version-label">Original code</span></div>
+<div class="matrix-in">
+<table class="cases"><thead><tr><th scope="col">Retry timing</th><th scope="col">Old only<small>v1 → v1</small></th><th scope="col">Deploy<small>v1 → v2</small></th><th scope="col">Rollback<small>v2 → v1</small></th><th scope="col">New only<small>v2 → v2</small></th></tr></thead><tbody id="pairs"></tbody></table>
+<div class="key"><span><svg><use href="#ok"/></svg>Passed</span><span><svg><use href="#cross"/></svg>Failed</span><span>v1 = old · v2 = new</span></div>
+</div></section>
+<section class="box trace" id="trace" data-status="fail">
+<div class="bar"><h3><svg><use href="#flow"/></svg><span id="path"></span></h3><span id="outcome"></span></div>
+<div class="trace-inner" aria-live="polite">
+<div class="numbers"><div><span>Ordered</span><b id="expected"></b> units</div><svg><use href="#arrow"/></svg><div><span>Reserved</span><b id="actual"></b> units</div></div>
+<p id="reason"></p>
+<div class="timeline"><div><svg><use href="#cube"/></svg><b id="from"></b><span id="first-state"></span></div><div><svg><use href="#retry"/></svg><b id="to"></b><span id="retry-state"></span></div></div>
 </div></section>
 </div>
-<section class="box detail"><div class="tabs"><div class="scrolltabs"><button data-tab="ledger" aria-pressed="true">Ledger</button><button data-tab="reducer">Minimal repro</button><button data-tab="diff">Patch diff</button><button data-tab="json">Raw JSON</button></div><button id="copy" title="Copy selected evidence" aria-label="Copy selected evidence"><svg><use href="#clip"/></svg></button></div>
-<div data-panel="ledger"><div class="panel-head"><strong>reservations</strong><span id="undercount"></span></div><div class="overflow"><table><thead><tr><th>#</th><th>reservation_key</th><th>quantity</th><th>result</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+</section>
+<details class="box detail" id="detail">
+<summary><svg><use href="#stack"/></svg>Developer evidence<span id="evidence-link">Ledger, patch &amp; JSON</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
+<div class="tabs"><div class="scrolltabs"><button data-tab="ledger" aria-pressed="true">Ledger</button><button data-tab="reducer">Minimal repro</button><button data-tab="diff">Patch diff</button><button data-tab="json">Raw JSON</button></div><button id="copy" title="Copy selected evidence" aria-label="Copy selected evidence"><svg><use href="#clip"/></svg></button></div>
+<div id="copy-notice" role="status" hidden></div>
+<div data-panel="ledger"><div class="panel-head"><div><strong id="order-id"></strong> <span id="undercount"></span></div><div class="orderbuttons"><button data-order="0" aria-pressed="true">Order 1</button><button data-order="1">Order 2</button></div></div><div class="overflow"><table class="ledger"><thead><tr><th>#</th><th>reservation_key</th><th>quantity</th><th>result</th></tr></thead><tbody id="rows"></tbody></table></div></div>
 <div data-panel="reducer" hidden><div class="explain"><div class="label">Original deploy · After commit · Order 1</div><h3>10 deliveries reduced to 2</h3><p>After 19 replays, just one delivery on each version reproduced the extra reservation. Both workers can acknowledge successfully. Remove either delivery and the duplicate disappears.</p><pre>v1  ACK   20261223-0-purchase-1             +4
 v2  ACK   tenant-0:20261223-0-purchase-1    +4</pre></div></div>
 <div data-panel="diff" hidden><div class="explain"><div class="label">candidate.mjs · Tirion proposal · Pending review</div><h3>Keep the retry key stable</h3><pre class="diff"><span>− export const reservationKey = ({ tenant, orderId }) =&gt; &#96;&#36;{tenant}:&#36;{orderId}&#96;;</span><span>+ export const reservationKey = ({ orderId }) =&gt; orderId;</span></pre><p>This sample uses globally unique order IDs. If different tenants can share an order ID, this change could drop valid purchases. The fix passed 12 replay cases and remains under review.</p></div></div>
 <div data-panel="json" hidden><pre id="raw"></pre></div>
-</section>
+
+</details>
+<dialog id="help" aria-labelledby="guide-title">
+<form method="dialog"><button aria-label="Close guide"><svg><use href="#cross"/></svg></button></form>
+<h2 id="guide-title">How CrashLab tests a release</h2>
+<p>A worker is the program that reserves stock. Can a new version safely finish a job the old version started? In this sample, each of two orders should reserve four units exactly once.</p>
+<ol>
+<li><b>Interrupt the order.</b> Stop the worker before it saves or just after it saves. Also try a duplicate delivery after the worker confirms success.</li>
+<li><b>Retry on either version.</b> Keep the same code, deploy the new version, or roll back to the old one. Three timings and four version pairs give 12 tests.</li>
+<li><b>Check the database.</b> Compare the stored rows with the two orders. Select the proposed fix to see how it performed on those same tests.</li>
+</ol>
+<p id="replay-help">Replay reruns the original tests locally with fresh SQLite databases. The sample report and Live Console run stay separate.</p>
+</dialog>
+<div class="record">Sample recorded <span id="recorded"></span></div>
 </section>
 <section id="console" hidden aria-labelledby="console-title">
 <div class="titlebar">
@@ -74,7 +170,7 @@ v2  ACK   tenant-0:20261223-0-purchase-1    +4</pre></div></div>
   <div class="progressline"><div id="segments" role="progressbar" aria-label="Completed rounds" aria-valuemin="0"></div><b id="percent">—</b></div>
   <div class="timebounds"><span id="start-clock"></span><span id="elapsed"></span><span id="end-clock"></span></div>
 </div>
-<div class="agents" aria-label="Agent activity">
+<div class="agents" role="group" aria-label="Agent activity">
   <div class="agent"><div class="agent-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5z"/></svg></div><div><div class="agent-name">Explorer <span id="explorer-status">—</span></div><p id="explorer-info">Picking a crash boundary</p></div></div>
   <div class="agent"><div class="agent-icon"><svg viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg></div><div><div class="agent-name">Tirion <span id="tirion-status">—</span></div><p id="tirion-info">Repair verification</p></div></div>
   <div class="agent"><div class="agent-icon"><svg viewBox="0 0 24 24"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6"/></svg></div><div><div class="agent-name">Auditor <span id="auditor-status">—</span></div><p id="auditor-info">Checking the ledger</p></div></div>

@@ -285,7 +285,7 @@ function route() {
   el('console').hidden = !live;
   el('inspect-link').setAttribute('aria-current', live ? 'false' : 'page');
   el('live-link').setAttribute('aria-current', live ? 'page' : 'false');
-  document.title = 'CrashLab • ' + (live ? 'Live Console' : 'Release inspector');
+  document.title = 'CrashLab • ' + (live ? 'Live Console' : 'Release report');
   if (!live) {
     el('live-link').classList.remove('online');
     source?.close();

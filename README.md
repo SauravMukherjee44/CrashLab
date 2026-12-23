@@ -8,9 +8,11 @@ Can we deploy or roll back while a job is in flight? CrashLab checks a business 
 
 This local sample uses globally unique order IDs and synthetic inventory. A candidate refactor changes the reservation key from the order ID to a tenant-prefixed ID. Each version recognizes its own retries. When the worker changes between deliveries, the keys disagree. The experiment runs in separate Node processes with real SIGKILL failures. It never calls a commerce API.
 
-## Inspect the recorded round
+## Read the release report
 
-Run `npm ci` and `npm start` with Node.js 22.18+ and open http://127.0.0.1:4173. Select a case, compare the original worker with the proposed key and inspect the order ledger. Replay runs the twelve original cases once with fresh SQLite databases. No model or account is needed for the browser demo.
+Run `npm ci` and `npm start` with Node.js 22.18+ and open http://127.0.0.1:4173. The **Release report** opens with an order that reserved twice as much stock as requested. Select **Original code** or **Tirion’s proposed fix**, then pick a result in the grid. Each row changes when the order is interrupted and each column changes which version retries it. **How it works** explains the experiment.
+
+Open **Developer evidence** for the order ledger, minimal reproduction, patch diff and raw JSON. **Replay 12 tests** reruns the original code with fresh SQLite databases. The recorded report stays separate from the [Live Console](http://127.0.0.1:4173/#live). No model or account is needed for the browser demo.
 
 The included snapshot records a sample run. The original passed 8 of 12 cases. The proposed change passed all 12. A reducer shortened a ten-delivery trace to two deliveries. Each version kept one reservation when paired with itself. With the release changed, the same order reserved eight units instead of four even without a crash.
 
